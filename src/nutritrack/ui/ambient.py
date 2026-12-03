@@ -23,12 +23,12 @@ PALETTES = {
     "petals": ["#ff9ec7", "#9ad0ff", "#ffe066", "#b6f09c", "#c9a7ff"],
     "hearts": ["#ff4d6d", "#ff8fa3", "#c9184a"],
     "fireworks": ["#ffd84d", "#ff4d6d", "#4dd2ff", "#7dff7a", "#ff8de0"],
-    "twinkle": ["#ffd84d", "#ffffff", "#ff8de0", "#4dd2ff"],
+    "twinkle": ["#ffd84d", "#ffffff", "#ff4d4d", "#7dff7a"],
     "lanterns": ["#e63946", "#ff7b54"],
     "clover": ["#2e9e4f", "#55c271"],
     "sprouts": ["#ffd84d", "#ff8de0", "#ffffff", "#b48ef0", "#ff9f5a"],
 }
-CYCLE = {"snow": 7.0, "leaves": 6.0, "petals": 7.0, "hearts": 6.5, "lanterns": 9.0, "clover": 6.5, "sprouts": 4.0,
+CYCLE = {"festive": 4.5, "snow": 7.0, "leaves": 6.0, "petals": 7.0, "hearts": 6.5, "lanterns": 9.0, "clover": 6.5, "sprouts": 4.0,
          "sun": 8.0, "twinkle": 2.2, "fireworks": 1.8, "bats": 7.0}
 
 
@@ -48,8 +48,8 @@ class Ambient:
             app.page.run_task(self._loop)
 
     # ---------- particles ----------
-    def _icon(self, color: str) -> ft.Control:
-        k = self.kind
+    def _icon(self, color: str, k: str | None = None) -> ft.Control:
+        k = k or self.kind
         size = self.rnd.uniform(10, 16)
         if k == "snow":
             d = self.rnd.uniform(5, 9)  # white flakes with a soft blue edge, so they show against a pale sky
@@ -71,22 +71,24 @@ class Ambient:
         return ft.Icon(icon, size=size, color=color)
 
     def _particle(self, i: int) -> ft.Container:
-        color = self.rnd.choice(PALETTES.get(self.kind, ["#ffffff"]))
+        # "festive" (Christmas) mixes falling snow with twinkling coloured sparkles
+        sub = ("snow" if self.rnd.random() < 0.65 else "twinkle") if self.kind == "festive" else self.kind
+        color = self.rnd.choice(PALETTES.get(sub, ["#ffffff"]))
         if self.kind == "bats":
             color = "#2b2340"
         if self.kind == "sun":
             color = "#ffb703"
         # The outer container fills the card and moves via alignment; only the inner one spins, around its own centre.
-        inner = ft.Container(self._icon(color), rotate=0, scale=1, animate_rotation=ft.Animation(1),
+        inner = ft.Container(self._icon(color, sub), rotate=0, scale=1, animate_rotation=ft.Animation(1),
                              animate_scale=ft.Animation(1))
         c = ft.Container(inner, left=0, right=0, top=0, bottom=0, opacity=1)
-        c.data = {"x": self.rnd.uniform(-0.95, 0.95), "delay": i / 9}
+        c.data = {"x": self.rnd.uniform(-0.95, 0.95), "delay": i / 9, "k": sub}
         self._reset(c)
         return c
 
     def _reset(self, c: ft.Container) -> None:
         """Start position (no animation)."""
-        k, x = self.kind, c.data["x"]
+        k, x = c.data.get("k", self.kind), c.data["x"]
         # Keep an animation attached but make it instant: removing it (None) swaps the widget for a non-animated one,
         # and the next move would then jump to the end instead of animating.
         snap = ft.Animation(1)
@@ -109,7 +111,7 @@ class Ambient:
 
     def _go(self, c: ft.Container, dur: float) -> None:
         """End position (animated)."""
-        k, x, ms = self.kind, c.data["x"], int(dur * 1000)
+        k, x, ms = c.data.get("k", self.kind), c.data["x"], int(dur * 1000)
         anim = ft.Animation(ms, ft.AnimationCurve.LINEAR if k in ("snow", "petals") else ft.AnimationCurve.EASE_IN_OUT)
         c.animate, c.animate_opacity = anim, anim
         c.content.animate_rotation = c.content.animate_scale = anim

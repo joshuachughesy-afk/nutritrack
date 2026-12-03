@@ -26,7 +26,7 @@ def test_holiday_windows(d, key):
 
 def test_theme_combines_season_and_holiday():
     xmas = theme_for(date(2026, 12, 25), "winter")
-    assert xmas.holiday.key == "christmas" and "lights" in xmas.decor and xmas.ambient == "twinkle"
+    assert xmas.holiday.key == "christmas" and "lights" in xmas.decor and xmas.ambient == "festive"
     off = theme_for(date(2026, 12, 25), "winter", holidays=False)
     assert off.holiday is None and off.ambient == "snow"
     south = theme_for(date(2026, 12, 25), "summer")  # Christmas in the southern hemisphere: lights, no snow
@@ -63,3 +63,12 @@ def test_ambient_particles_for_every_effect(tmp_path):
     tasks_before = len(getattr(app.page, "tasks", []))
     Ambient(app, "snow")
     assert len(getattr(app.page, "tasks", [])) == tasks_before  # effects off: no animation loop
+
+
+def test_christmas_season_runs_through_december_with_a_countdown():
+    from nutritrack.core.themes import christmas_greeting
+    assert holiday_for(date(2026, 12, 1)).key == "christmas" and holiday_for(date(2026, 11, 30)) is None
+    assert christmas_greeting(date(2026, 12, 3)).startswith("22 sleeps until Christmas")
+    assert christmas_greeting(date(2026, 12, 24)).startswith("One more sleep")
+    assert christmas_greeting(date(2026, 12, 25)).startswith("Merry Christmas")
+    assert "xmas_trees" in theme_for(date(2026, 12, 10), "winter").decor

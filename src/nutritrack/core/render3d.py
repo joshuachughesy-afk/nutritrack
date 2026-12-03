@@ -766,6 +766,8 @@ def valley_mesh(trees: tuple[tuple[int, str, int], ...], season: str = "summer",
             faces += _icosphere((x, _ground(x, z) + 0.05, z), (0.22, 0.14, 0.2), _hex("#9aa59a"), rnd, 0, 0.2)
     # Trees along both banks, oldest far away, today in front
     for slot, species, stage in trees:
+        if "xmas_trees" in extras:  # Christmas: a valley of decorated firs
+            species = "pine"
         z = -11.0 + 17.0 * slot / max(1, slots - 1)
         side = 1 if slot % 2 else -1
         x = _path_x(z) + side * (0.95 + random.Random(slot).uniform(0.0, 0.9))

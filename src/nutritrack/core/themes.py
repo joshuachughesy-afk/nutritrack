@@ -24,7 +24,7 @@ class Holiday:
 
 HOLIDAYS = {
     "christmas": Holiday("christmas", "Christmas", "Merry Christmas! Your forest is dressed for the holidays.", "#c0392b",
-                         "PARK", "twinkle", ("lights", "star", "presents")),
+                         "PARK", "festive", ("lights", "star", "presents", "xmas_trees")),
     "new_year": Holiday("new_year", "New Year", "Happy New Year! Here's to a forest full of good days.", "#7b61ff",
                         "CELEBRATION", "fireworks", ("lanterns_gold",)),
     "valentines": Holiday("valentines", "Valentine's Day", "Happy Valentine's Day. Look after yourself too.", "#e0609a",
@@ -63,10 +63,22 @@ def easter(year: int) -> date:
     return date(year, month, day)
 
 
+def christmas_greeting(d: date) -> str:
+    """Advent countdown in December, then Christmas Day and Boxing Day."""
+    n = (date(d.year, 12, 25) - d).days
+    if n > 1:
+        return f"{n} sleeps until Christmas. Your forest is dressed for the season: every good day hangs another light."
+    if n == 1:
+        return "One more sleep until Christmas! Your forest is lit up and ready."
+    if n == 0:
+        return "Merry Christmas! Enjoy today. A shield covers a missed day, so your streak is safe."
+    return "Happy holidays. Your forest stays dressed until Boxing Day ends."
+
+
 def holiday_for(d: date) -> Holiday | None:
     """The holiday for a date, if any. Each runs over a few days so it isn't missed."""
     md = (d.month, d.day)
-    if (12, 18) <= md <= (12, 26):
+    if (12, 1) <= md <= (12, 26):  # the whole run-up to Christmas, with a countdown
         return HOLIDAYS["christmas"]
     if md >= (12, 30) or md <= (1, 2):
         return HOLIDAYS["new_year"]

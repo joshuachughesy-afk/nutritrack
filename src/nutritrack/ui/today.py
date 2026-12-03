@@ -15,6 +15,7 @@ import flet.canvas as cv
 from ..core.garden import STAGES, TREE_DAY, growth_tips, stage_for
 from ..core.nutrition import MACROS, MICROS, fmt, micro_status
 from ..core.pacing import compute_pace, day_min, sleep_min, to_min
+from ..core.themes import christmas_greeting
 from ..service import pretty_date, shift, today_key
 from . import add_food, motion
 from . import components as cx
@@ -138,9 +139,30 @@ def _holiday_banner(app: "App") -> ft.Control | None:
         app.store.set("holiday_seen", f"{hol.key}:{app.date}")
         app.render()
 
+    if hol.key == "christmas":  # an advent card: the countdown big, on Christmas red and green
+        d = date.fromisoformat(app.date)
+        n = (date(d.year, 12, 25) - d).days
+        line = christmas_greeting(d).split(". ", 1)
+        lead = ft.Column([ft.Text(str(n), size=34, font_family=th.FONT_BOLD, color="#fff8ee"),
+                          ft.Text("sleep" if n == 1 else "sleeps", size=th.T.CAPTION, color="#fff8ee")],
+                         spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER) if n > 0 else \
+            ft.Icon(ft.Icons.STAR_ROUNDED, color="#ffd84d", size=40)
+        title = "until Christmas" if n > 0 else line[0]
+        rest = line[1] if n > 1 else (line[1] if len(line) > 1 else "")
+        return ft.Container(ft.Row([
+            ft.Container(lead, width=60, alignment=ft.Alignment.CENTER),
+            ft.Column([ft.Text(title, size=th.T.HEADLINE - 1, font_family=th.FONT_BOLD, color="#fff8ee"),
+                       ft.Text(rest, size=th.T.LABEL, color="#fff1e6")], spacing=2, expand=True, tight=True),
+            ft.IconButton(ft.Icons.CLOSE_ROUNDED, icon_size=16, tooltip="Dismiss", on_click=dismiss, icon_color="#fff1e6"),
+        ], spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            padding=ft.Padding.only(left=10, top=12, bottom=12, right=4), border_radius=th.R.LG, shadow=th.SHADOW,
+            gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
+                                       colors=["#b3261e", "#7a1418", "#1f5c3a"], stops=[0.0, 0.55, 1.0]))
+
     return ft.Container(ft.Row([
         ft.Icon(getattr(ft.Icons, hol.icon + "_ROUNDED", getattr(ft.Icons, hol.icon, ft.Icons.CELEBRATION_ROUNDED)), color=th.ink(hol.accent)),
-        ft.Text(hol.greeting, size=th.T.LABEL, expand=True),
+        ft.Text(christmas_greeting(date.fromisoformat(app.date)) if hol.key == "christmas" else hol.greeting,
+                size=th.T.LABEL, expand=True),
         ft.IconButton(ft.Icons.CLOSE_ROUNDED, icon_size=16, tooltip="Dismiss", on_click=dismiss),
     ], spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER),
         padding=ft.Padding.only(left=12, top=4, bottom=4, right=4), border_radius=th.R.MD,

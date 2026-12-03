@@ -17,7 +17,7 @@ STEP = 15  # degrees between turntable frames
 
 ASSET_SIZE = 128
 # Theme decorations drawn onto a single tree and its island (the rest only appear in the valley)
-TREE_DECOR = {"lights", "star", "presents", "eggs", "pumpkins", "blooms", "clover", "leaf_litter", "red_lanterns"}  # pre-rendered seasonal trees in assets/trees/<season>/ at the default 30° angle
+TREE_DECOR = {"lights", "star", "presents", "xmas_trees", "eggs", "pumpkins", "blooms", "clover", "leaf_litter", "red_lanterns"}  # pre-rendered seasonal trees in assets/trees/<season>/ at the default 30° angle
 
 
 def tree_src(species: str, stage: int, size: int = 160, angle: int = 30, season: str = "summer", decor: tuple = ()):
@@ -27,6 +27,8 @@ def tree_src(species: str, stage: int, size: int = 160, angle: int = 30, season:
     once and caches it, so re-rendering a screen sends nothing. Larger or rotated trees are rendered to bytes; without
     Pillow the asset is used as a fallback.
     """
+    if "xmas_trees" in decor:  # Christmas: every tree is a decorated fir
+        species = "pine"
     asset = f"trees/{season}/{species}_{stage}.png"
     if (size <= ASSET_SIZE and angle % 360 == 30 and not decor) or not render3d.available():
         return asset
