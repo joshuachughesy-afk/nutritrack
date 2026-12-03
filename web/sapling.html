@@ -152,7 +152,7 @@ nav.tabs button[aria-current="page"] span.ic { background: var(--accent-tint) }
 .cal button span { position: absolute; left: 3px; top: 1px; font-size: 10px; color: var(--muted); font-weight: 600 }
 .cal .dow { text-align: center; font-size: 12px; color: var(--muted) }
 .forest { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 10; max-width: 100%; touch-action: pan-y; cursor: grab; background: var(--soft) }
-.forest img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none }
+.forest img, #forestView { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none }
 .forest .fly { position: absolute; right: 8px; top: 8px }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
 .stat { background: var(--soft); border-radius: 14px; padding: 12px; min-width: 0 }
@@ -438,7 +438,9 @@ function festive(k = todayKey()) {   // the Christmas season: 1-26 December, or 
   const d = dateOf(k); return d.getMonth() === 11 && d.getDate() <= 26;
 }
 const treeSrc = (k, species, stage) => festive(k) ? `trees/christmas/xmas_${stage}.png` : `trees/${season(k)}/${species}_${stage}.png`;
-const forestSrc = a => `forest/${festive() ? "christmas" : "winter"}_${String(a).padStart(3, "0")}.png`;
+const STEP = 3, NFRAMES = 360 / STEP;   // 120 camera positions, one every 3 degrees
+const forestTheme = () => festive() ? "christmas" : "winter";
+const forestSrc = (i, theme = forestTheme()) => `forest30/${theme}_${String(i * STEP).padStart(3, "0")}.jpg`;
 function garland() {
   const cols = ["#ff4d4d", "#ffd84d", "#4dd2ff", "#7dff7a", "#ff8de0"], n = 14;
   const pts = [...Array(n)].map((_, i) => [(i + .5) / n * 100, 10 + Math.sin(i / (n - 1) * Math.PI * 3) * 3]);
@@ -749,7 +751,7 @@ function viewProgress() {
   const logged = trend.filter(x => x.kcal > 0 && x.k !== today), avg = logged.length ? logged.reduce((a, x) => a + x.kcal, 0) / logged.length : 0;
   return `<h1>Progress</h1>
   <section class="card"><div class="head"><span class="tile">${svg("tree")}</span><h2 class="grow">Your forest</h2><span class="small muted">${festive() ? "dressed for Christmas" : "winter"}</span></div>
-    <div class="forest" id="forest"><img id="forestImg" src="${forestSrc(angle)}" alt="Your forest valley${festive() ? ", decorated for Christmas" : " in winter"}" draggable="false"><canvas class="fx"></canvas>${festive() ? garland() : ""}
+    <div class="forest" id="forest"><canvas id="forestView" role="img" aria-label="Your forest valley${festive() ? ", decorated for Christmas" : " in winter"}. Drag to look around."></canvas><canvas class="fx"></canvas>${festive() ? garland() : ""}
       <button class="btn tonal fly" data-act="fly">${svg("plane", 'width="18" height="18"')}Fly around</button></div>
     <div class="small muted">Drag to look around. Rendered from the example history; your own days appear in the calendar below.</div></section>
   <section class="card"><div class="row" style="gap:16px"><div style="width:72px;height:72px;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 30% 30%,#6fcf8f,#1f7a4d);flex:none">
@@ -980,15 +982,63 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
 $("#fab").addEventListener("click", () => openAdd(currentMeal()));
 function applyTheme() { const r = document.documentElement; if (S.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme); }
 
-/* ---------------- forest drag + fly ---------------- */
+/* ---------------- forest camera: 120 frames, drawn at up to 30 fps ---------------- */
 var angle = 0, flying = false;
-function setAngle(a) { angle = ((Math.round(a / 30) * 30) % 360 + 360) % 360; const img = $("#forestImg"); if (img) img.src = forestSrc(angle); }
-function fly() { if (flying) return; flying = true; let i = 0; const step = () => { if (i++ >= 12 || !$("#forestImg")) { flying = false; return; } setAngle(angle + 30); setTimeout(step, 260); }; step(); }
-function bindForest() { const f = $("#forest"); if (!f) return; let x0 = null, a0 = 0;
-  f.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; x0 = e.clientX; a0 = angle; f.setPointerCapture(e.pointerId); });
-  f.addEventListener("pointermove", e => { if (x0 == null) return; setAngle(a0 - (e.clientX - x0) * 0.9); });
-  f.addEventListener("pointerup", () => x0 = null); f.addEventListener("pointercancel", () => x0 = null);
-  for (let a = 0; a < 360; a += 30) { const i = new Image(); i.src = forestSrc(a); } }
+const cam = { a: 0, v: 0, drag: false, last: 0, raf: 0, shown: -1 };
+const FRAMES = {};   // theme -> [Image|undefined]
+function frameSet(theme) {
+  if (FRAMES[theme]) return FRAMES[theme];
+  const set = FRAMES[theme] = new Array(NFRAMES);
+  // Load nearest-first around the current view, a few at a time, so the first look is quick.
+  const order = [...Array(NFRAMES).keys()].sort((a, b) => {
+    const cur = Math.round(cam.a / STEP), d = i => Math.min(Math.abs(i - cur), NFRAMES - Math.abs(i - cur)); return d(a) - d(b); });
+  let next = 0;
+  const pump = () => { if (next >= order.length) return; const i = order[next++]; const img = new Image(); img.decoding = "async";
+    img.onload = () => { set[i] = img; if (Math.round(cam.a / STEP) % NFRAMES === i || cam.shown < 0) drawForest(true); pump(); };
+    img.onerror = pump; img.src = forestSrc(i, theme); };
+  for (let k = 0; k < 6; k++) pump();
+  return set;
+}
+function drawForest(force) {
+  const c = $("#forestView"); if (!c) return;
+  const set = frameSet(forestTheme()), want = ((Math.round(cam.a / STEP) % NFRAMES) + NFRAMES) % NFRAMES;
+  let idx = -1;                                   // the nearest frame that has loaded so far
+  for (let d = 0; d <= NFRAMES / 2 && idx < 0; d++) { if (set[(want + d) % NFRAMES]) idx = (want + d) % NFRAMES; else if (set[(want - d + NFRAMES) % NFRAMES]) idx = (want - d + NFRAMES) % NFRAMES; }
+  if (idx < 0 || (idx === cam.shown && !force)) return;
+  const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  c.getContext("2d").drawImage(set[idx], 0, 0, c.width, c.height);
+  cam.shown = idx; angle = idx * STEP;
+}
+function camLoop(t) {
+  cam.raf = 0;
+  if (!$("#forestView")) return;
+  if (t - cam.last >= 1000 / 30 - 1) {            // 30 frames a second
+    cam.last = t;
+    if (flying) { cam.a += STEP; cam.flown += STEP; if (cam.flown >= 360) flying = false; }
+    else if (!cam.drag && Math.abs(cam.v) > .05) { cam.a += cam.v; cam.v *= .9; }   // a gentle glide after a flick
+    drawForest();
+  }
+  if (flying || cam.drag || Math.abs(cam.v) > .05) cam.raf = requestAnimationFrame(camLoop);
+}
+const kick = () => { if (!cam.raf) cam.raf = requestAnimationFrame(camLoop); };
+function setAngle(a) { cam.a = a; kick(); }
+function fly() { if (flying) return; if (reduce) { setAngle(cam.a + 90); return; } flying = true; cam.flown = 0; cam.v = 0; kick(); }
+function bindForest() {
+  const f = $("#forest"); if (!f) return;
+  cam.shown = -1; drawForest(true);
+  let x0 = null, a0 = 0, lastX = 0, lastT = 0;
+  f.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; flying = false; cam.drag = true; cam.v = 0;
+    x0 = lastX = e.clientX; lastT = performance.now(); a0 = cam.a; f.setPointerCapture(e.pointerId); kick(); });
+  f.addEventListener("pointermove", e => { if (x0 == null) return; const now = performance.now();
+    cam.a = a0 - (e.clientX - x0) * 0.6;
+    if (now > lastT) { cam.v = -(e.clientX - lastX) * 0.6 * (1000 / 30) / (now - lastT); lastX = e.clientX; lastT = now; } });
+  const end = () => { if (x0 == null) return; x0 = null; cam.drag = false; if (performance.now() - lastT > 80) cam.v = 0; kick(); };
+  f.addEventListener("pointerup", end); f.addEventListener("pointercancel", end);
+  f.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); cam.v = 0; setAngle(cam.a + (e.key === "ArrowLeft" ? -15 : 15)); } });
+  f.tabIndex = 0;
+  new ResizeObserver(() => drawForest(true)).observe(f);
+}
 
 /* ---------------- seasonal effects (canvas particles) ---------------- */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -11,5 +11,5 @@ mkdir -p build/web/forest && cp web/sapling.html build/web/ && cp -r src/assets/
 python tools/export_web.py build/web path/to/a/copy-of-a-sapling.db   # writes data.json (and shifts example history)
 ```
 
-The forest frames (`forest/winter_000.png` … `winter_330.png`) are rendered with `core/render3d.forest_png`.
+The forest frames (`forest30/{winter,christmas}_000.jpg` … `_357.jpg`, 120 per theme, one every 3°) are rendered with `tools/render_forest_frames.py`, so the camera plays at 30 fps when you drag or fly around.
 Saved data lives in the viewer's private artifact storage when signed in, otherwise in that browser.
