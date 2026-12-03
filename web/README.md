@@ -1,0 +1,15 @@
+# Sapling in the browser (Claude artifact)
+
+`sapling.html` is a single-page version of Sapling that runs entirely in the browser, built to be published as a
+Claude artifact so it can be used inside a chat. It uses the same food list, targets, scoring, streaks, pacing,
+supplement templates, tree images and forest valley as the Python app, exported by `tools/export_web.py`.
+
+Build the folder it needs:
+
+```bash
+mkdir -p build/web/forest && cp web/sapling.html build/web/ && cp -r src/assets/trees build/web/ && cp src/assets/logo.png build/web/
+python tools/export_web.py build/web path/to/a/copy-of-a-sapling.db   # writes data.json (and shifts example history)
+```
+
+The forest frames (`forest/winter_000.png` … `winter_330.png`) are rendered with `core/render3d.forest_png`.
+Saved data lives in the viewer's private artifact storage when signed in, otherwise in that browser.
