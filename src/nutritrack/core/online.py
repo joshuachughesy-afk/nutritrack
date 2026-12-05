@@ -18,7 +18,7 @@ USER_AGENT = "Sapling/2.3 (open-source nutrition tracker)"  # Open Food Facts as
 OFF_FIELDS = "code,product_name,brands,serving_size,serving_quantity,nutriments"
 TIMEOUT = 12
 # Sapling's USDA relay (relay/worker.js). Set to "" to always call USDA directly.
-DEFAULT_RELAY = ""
+DEFAULT_RELAY = "https://nutritrack.joshuachughesy.workers.dev"
 
 Fetch = Callable[[str, dict], dict]
 

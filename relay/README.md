@@ -13,4 +13,12 @@ npx wrangler secret put USDA_KEY      # paste your api.data.gov key
 node --test                           # unit tests
 ```
 
+**Deploying from the Cloudflare dashboard (Workers Builds, connected to this repo):** set *Root directory* to `relay`,
+leave the build command empty, deploy command `npx wrangler deploy`, non-production branch deploy command
+`npx wrangler versions upload`. The `name` in `wrangler.toml` must match the Worker's name in the dashboard. Add the key
+under Settings → Variables and Secrets as a **Secret** named `USDA_KEY`. Check it with `GET /` (returns
+`{"ok":true,...}`) and `GET /fdc/v1/foods/search?query=oats`.
+
+Live relay: <https://nutritrack.joshuachughesy.workers.dev> (set as `DEFAULT_RELAY` in `src/nutritrack/core/online.py`).
+
 The app uses the relay when no personal key is set (Profile → Help & feedback → Advanced shows which is in use).
