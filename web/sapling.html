@@ -265,8 +265,9 @@ const GLYPH = { Protein: ["food", "#4c7cf0"], Dairy: ["cup", "#5aa9d6"], Grains:
 /* ---------------- state + storage ---------------- */
 let D;               // exported app data (foods, targets, supplements, example history…)
 let FOOD = {};       // food id -> food
+const STANDALONE = !!window.SAPLING_APP;   // the installed web app (set by the page that hosts it), not the in-chat copy
 const DEFAULT = () => ({ v: 1, profile: { sex: "male", training: "hybrid", goal: "maintain", days: [1, 2, 4, 5, 6] },
-  stack: [], recents: [], seed: "oak", theme: "system", effects: true, preview: "", examples: true, peaks: {} });
+  stack: [], recents: [], seed: "oak", theme: "system", effects: true, preview: "", examples: !STANDALONE, peaks: {}, saved: {} });
 let S = DEFAULT();   // settings
 let DAYS = {};       // dateKey -> {entries:[], water:[], doses:{}, dayType}
 let ui = { tab: "today", date: todayKey(), trend: 14 };
@@ -299,7 +300,7 @@ async function boot() {
   D.foods.forEach(f => FOOD[f.id] = f);
   const local = lsGet();
   if (local) { S = { ...DEFAULT(), ...local.S }; DAYS = local.DAYS || {}; store.mode = "browser"; }
-  applyTheme(); render();
+  registerSaved(); applyTheme(); render();
   // Private per-person storage when the viewer is signed in; this browser otherwise.
   try {
     if (window.claude?.use) {
@@ -319,7 +320,7 @@ async function boot() {
           store.mode = "account";
           if (local) { save("settings", ...Object.keys(DAYS)); }   // move this browser's log into the account
         }
-        applyTheme(); render();
+        registerSaved(); applyTheme(); render();
       }
     }
   } catch (e) { /* keep the browser copy */ }
@@ -516,11 +517,75 @@ function parseText(text) {
   });
 }
 
+/* ---------------- online food search (installed app only) ---------------- */
+const registerSaved = () => Object.values(S.saved || {}).forEach(f => { if (f && f.id && f.n) FOOD[f.id] = f; });
+const USDA_IDS = { 1003: "protein", 1004: "fat", 1005: "carbs", 1079: "fiber", 2000: "sugar", 1087: "calcium", 1089: "iron", 1090: "magnesium", 1092: "potassium",
+  1093: "sodium", 1095: "zinc", 1106: "vitA", 1162: "vitC", 1114: "vitD", 1109: "vitE", 1185: "vitK", 1178: "b12", 1190: "folate" };
+const OFF_MAP = { protein: ["proteins_100g", 1], carbs: ["carbohydrates_100g", 1], fat: ["fat_100g", 1], fiber: ["fiber_100g", 1], sugar: ["sugars_100g", 1],
+  sodium: ["sodium_100g", 1000], potassium: ["potassium_100g", 1000], calcium: ["calcium_100g", 1000], iron: ["iron_100g", 1000], magnesium: ["magnesium_100g", 1000],
+  zinc: ["zinc_100g", 1000], vitA: ["vitamin-a_100g", 1e6], vitC: ["vitamin-c_100g", 1000], vitD: ["vitamin-d_100g", 1e6], vitE: ["vitamin-e_100g", 1000],
+  vitK: ["vitamin-k_100g", 1e6], b12: ["vitamin-b12_100g", 1e6], folate: ["folates_100g", 1e6] };
+const num = v => { const f = parseFloat(v); return Number.isFinite(f) ? f : null; };
+const r2 = v => Math.round(v * 100) / 100;
+function parseUsda(f) {
+  const vals = {}; for (const x of f.foodNutrients || []) vals[x.nutrientId] = num(x.value);
+  const kcal = [1008, 2047, 2048].map(i => vals[i]).find(v => v != null); if (kcal == null) return null;
+  const n = { kcal: r2(kcal) };
+  for (const [id, key] of Object.entries(USDA_IDS)) if (vals[id] != null && vals[id] > 0) n[key] = r2(vals[id]);
+  if (!n.folate && vals[1177]) n.folate = r2(vals[1177]);
+  const sv = (f.foodMeasures || []).filter(m => num(m.gramWeight)).sort((a, b) => (a.rank || 99) - (b.rank || 99)).slice(0, 3)
+    .map(m => [`${(m.disseminationText || "serving").trim()} (${+num(m.gramWeight).toFixed(1)} g)`, num(m.gramWeight)]);
+  sv.push(["100 g", 100]);
+  const name = (f.description || "USDA food").trim(); const cat = typeof f.foodCategory === "string" ? f.foodCategory : "USDA";
+  return { id: "usda-" + f.fdcId, name: name[0].toUpperCase() + name.slice(1).toLowerCase(), cat, sv, n, src: "USDA" };
+}
+function parseOff(p) {
+  const m = p.nutriments || {}; let kcal = num(m["energy-kcal_100g"]);
+  if (kcal == null && num(m.energy_100g) != null) kcal = num(m.energy_100g) / 4.184;
+  if (kcal == null) return null;
+  const n = { kcal: r2(kcal) };
+  for (const [key, [field, mul]] of Object.entries(OFF_MAP)) {
+    let v = num(m[field]);
+    if (v == null && key === "folate") v = num(m["vitamin-b9_100g"]);
+    if (v == null && key === "sodium" && num(m.salt_100g) != null) v = num(m.salt_100g) / 2.5;
+    if (v) n[key] = r2(Math.max(0, v * mul));
+  }
+  let name = (p.product_name || "").trim() || "Unnamed product";
+  const brand = (Array.isArray(p.brands) ? p.brands[0] : String(p.brands || "").split(",")[0] || "").trim().replace(/^[a-z]{2}:/i, "");
+  if (brand && !name.toLowerCase().includes(brand.toLowerCase())) name += ` (${brand})`;
+  const sv = [], sq = num(p.serving_quantity);
+  if (sq && sq > 0) { let lab = (p.serving_size || "").trim() || `1 serving (${sq} g)`;
+    const bare = lab.match(/^(\d+(?:\.\d+)?)\s*(g|gr|grams?|ml)$/i); if (bare) lab = `${+bare[1]} ${/^g/i.test(bare[2]) ? "g" : "ml"}`;
+    if (!/\d+(\.\d+)?\s*(g|ml)\b/i.test(lab)) lab += ` (${sq} g)`; sv.push([lab, sq]); }
+  sv.push(["100 g", 100]);
+  return { id: "off-" + (p.code || name), name, cat: "Packaged", sv, n, src: "OFF" };
+}
+async function getJSON(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+  try { const r = await fetch(url, { signal: ctl.signal }); return await r.json(); } finally { clearTimeout(t); }
+}
+const OFF_FIELDS = "code,product_name,brands,serving_size,serving_quantity,nutriments";
+const barcodeOf = q => { const d = q.replace(/\D/g, ""); return /^[\d\s-]+$/.test(q) && d.length >= 8 && d.length <= 14 ? d : null; };
+async function onlineSearch(kind, q) {
+  if (kind === "usda") {
+    const d = await getJSON(`/fdc/v1/foods/search?query=${encodeURIComponent(q)}&dataType=${encodeURIComponent("Foundation,SR Legacy")}&pageSize=20`);
+    if (d.error) throw new Error(d.error.code === "OVER_RATE_LIMIT" ? "Food search is busy right now. Try again in a minute." : "Whole-food search isn't available right now.");
+    return (d.foods || []).map(parseUsda).filter(Boolean);
+  }
+  if (kind === "barcode") {
+    const d = await getJSON(`https://world.openfoodfacts.org/api/v2/product/${q}.json?fields=${OFF_FIELDS}`);
+    const f = d.status === 1 && d.product ? parseOff({ code: q, ...d.product }) : null; return f ? [f] : [];
+  }
+  const d = await getJSON(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=20&fields=${OFF_FIELDS}`);
+  return (d.hits || []).map(parseOff).filter(Boolean);
+}
+
 /* ---------------- actions ---------------- */
 const scale = (n, g) => Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v * g / 100]));
 function logFood(food, grams, label, meal, k = ui.date) {
   const e = { id: uid(), meal, foodId: food.id, name: food.name, grams, label, n: scale(food.n, grams) };
   day(k).entries.push(e);
+  if (food.src) { S.saved = S.saved || {}; S.saved[food.id] = food; const ks = Object.keys(S.saved); for (const x of ks.slice(0, Math.max(0, ks.length - 80))) delete S.saved[x]; }
   S.recents = [food.id, ...S.recents.filter(x => x !== food.id)].slice(0, 8);
   save(k, "settings"); return e;
 }
@@ -803,7 +868,9 @@ function viewProfile() {
     <label class="label" for="pPreview">Preview a season or holiday</label>
     <select id="pPreview" data-field="preview">${[["", "Match today's date"], ["spring", "Spring"], ["summer", "Summer"], ["autumn", "Autumn"], ["winter", "Winter"], ["christmas", "Christmas"], ["new_year", "New Year"], ["valentines", "Valentine's Day"], ["easter", "Easter"], ["halloween", "Halloween"]].map(([v, l]) => `<option value="${v}" ${S.preview === v ? "selected" : ""}>${l}</option>`).join("")}</select></section>
   <section class="card"><h2>Your data</h2>
-    <div class="small muted">${store.mode === "account" ? "Saved privately to your Claude account. Only you can see it." : store.mode === "browser" ? "Saved in this browser only." : "Not saved yet. Your changes stay while this page is open."}</div>
+    <div class="small muted">${STANDALONE ? "Saved on this device only. Use a backup to move it to a new phone." : store.mode === "account" ? "Saved privately to your Claude account. Only you can see it." : store.mode === "browser" ? "Saved in this browser only." : "Not saved yet. Your changes stay while this page is open."}</div>
+    ${STANDALONE ? `<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn tonal" data-act="backup">Save a backup</button><button class="btn tonal" data-act="restore">Restore a backup</button><input type="file" id="restoreFile" accept="application/json,.json" hidden></div>
+      ${!navigator.standalone && /iphone|ipad/i.test(navigator.userAgent) ? `<div class="note">${svg("info")}<span>To install Sapling: tap the Share button in Safari, then <b>Add to Home Screen</b>.</span></div>` : ""}` : ""}
     <div class="row"><div class="grow"><b style="font-weight:600">Example history</b><div class="small muted">Five weeks of sample days so the garden has something to show.</div></div>
       <button class="switch" role="switch" aria-checked="${S.examples}" data-act="examples" aria-label="Example history"></button></div>
     ${ui.confirmReset ? `<div class="note" style="--c:var(--danger)">${svg("info")}<span class="grow">This deletes your food log, water, supplements and settings. It can't be undone.<br>
@@ -829,13 +896,20 @@ function openAdd(meal) {
   const el = sheet(`${sheetHead(`Add to ${label}${ui.date !== todayKey() ? " · " + prettyDate(ui.date) : ""}`)}
     <input type="search" id="addSearch" placeholder="Search foods" aria-label="Search foods">
     <div class="row"><button class="btn tonal" data-sheet="describe">${svg("notes", 'width="18" height="18"')}Describe it</button></div>
-    <div id="addList" style="display:flex;flex-direction:column;gap:2px"></div>`);
-  const list = el.querySelector("#addList");
+    <div id="addList" style="display:flex;flex-direction:column;gap:2px"></div>
+    <div id="addOnline"></div>`);
+  const list = el.querySelector("#addList"), onl = el.querySelector("#addOnline");
+  let curQ = "";
+  const onlineBar = q => { if (!STANDALONE || q.length < 2) { onl.innerHTML = ""; return; }
+    const code = barcodeOf(q);
+    onl.innerHTML = `<div class="label" style="margin-top:10px">Can't find it?</div><div class="row" style="flex-wrap:wrap;gap:8px">${code
+      ? `<button class="btn tonal" data-online="barcode">Look up barcode ${esc(code)}</button>`
+      : `<button class="btn tonal" data-online="usda">Whole foods (USDA)</button><button class="btn tonal" data-online="off">Packaged products</button>`}</div><div id="onlineOut" aria-live="polite"></div>`; };
   const row = (f, last) => { const sv = f.sv[0], g = last ? last[0] : sv[1], lab = last ? last[1] : sv[0]; const [ic, c] = GLYPH[f.cat] || ["food", "#888"];
     return `<div class="row"><button class="list-btn grow" data-pick="${f.id}"><span class="glyph" style="--c:${c}">${svg(ic)}</span><span class="grow"><span style="display:block;font-size:14px;font-weight:600">${esc(f.name)}</span><span class="small muted">${esc(lab)} · ${kcalFmt(f.n.kcal * g / 100)} kcal</span></span></button>
       ${last ? `<button class="icon-btn accent" data-quick="${f.id}" aria-label="Log ${esc(lab)} of ${esc(f.name)} now">${svg("plus")}</button>` : ""}</div>`; };
   const lastAmount = id => { for (const k of Object.keys(DAYS).sort().reverse()) { const e = [...day(k).entries].reverse().find(x => x.foodId === id); if (e) return [e.grams, e.label]; } return null; };
-  const fill = q => { q = q.toLowerCase().trim();
+  const fill = q => { q = q.toLowerCase().trim(); curQ = q; onlineBar(q);
     if (!q) { const rec = S.recents.map(id => FOOD[id]).filter(Boolean);
       list.innerHTML = (rec.length ? `<div class="label">Recent <span class="small muted" style="font-weight:400">· tap + to log the same amount again</span></div>${rec.map(f => row(f, lastAmount(f.id))).join("")}` : "")
         + `<div class="label" style="margin-top:6px">Common foods</div>${D.foods.map(f => row(f)).join("")}`; }
@@ -844,9 +918,17 @@ function openAdd(meal) {
   fill("");
   el.querySelector("#addSearch").addEventListener("input", e => fill(e.target.value));
   el.addEventListener("click", e => {
-    const b = e.target.closest("[data-pick],[data-quick],[data-sheet]"); if (!b) return;
+    const b = e.target.closest("[data-pick],[data-quick],[data-sheet],[data-online]"); if (!b) return;
     if (b.dataset.sheet === "close") return closeSheet();
     if (b.dataset.sheet === "describe") return openDescribe(meal);
+    if (b.dataset.online) { const out = el.querySelector("#onlineOut"), kind = b.dataset.online, q = curQ;
+      out.innerHTML = `<p class="small muted">Searching…</p>`;
+      onlineSearch(kind, kind === "barcode" ? barcodeOf(q) : q).then(hits => {
+        if (!out.isConnected) return;
+        hits.forEach(f => { FOOD[f.id] = f; });
+        out.innerHTML = hits.length ? hits.map(f => row(f)).join("") : `<p class="small muted">Nothing found for “${esc(q)}”. Try fewer words, or Describe it.</p>`;
+      }).catch(err => { if (out.isConnected) out.innerHTML = `<p class="small muted">${esc(err.name === "AbortError" ? "That took too long. Check your connection and try again." : /busy|isn't available/.test(err.message) ? err.message : "Couldn't reach the food database. Check your connection and try again.")}</p>`; });
+      return; }
     if (b.dataset.quick) { const f = FOOD[b.dataset.quick], last = lastAmount(f.id); const en = logFood(f, last[0], last[1], meal); closeSheet(); afterLog(`Added ${f.name} to ${label.toLowerCase()}`, en); return; }
     if (b.dataset.pick) openAmount(FOOD[b.dataset.pick], meal);
   });
@@ -967,6 +1049,12 @@ document.addEventListener("click", e => {
   else if (a === "tday") { const v = +b.dataset.v, s = new Set(S.profile.days); s.has(v) ? s.delete(v) : s.add(v); S.profile.days = [...s].sort(); save("settings"); render(); }
   else if (a === "theme") { S.theme = b.dataset.v; save("settings"); applyTheme(); render(); }
   else if (a === "effects") { S.effects = !S.effects; save("settings"); render(); }
+  else if (a === "backup") { const blob = new Blob([JSON.stringify({ app: "sapling", v: 1, S, DAYS })], { type: "application/json" });
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `sapling-backup-${todayKey()}.json`; document.body.appendChild(link); link.click();
+    setTimeout(() => { link.remove(); URL.revokeObjectURL(link.href); }, 1000); toast("Backup saved."); }
+  else if (a === "restore") { const inp = $("#restoreFile"); inp.onchange = async () => { try { const d = JSON.parse(await inp.files[0].text());
+      if (d.app !== "sapling" || !d.S || !d.DAYS) throw 0; S = { ...DEFAULT(), ...d.S }; DAYS = d.DAYS; registerSaved(); lsSet(); applyTheme(); render(); toast("Backup restored."); }
+    catch { toast("That file isn't a Sapling backup."); } }; inp.click(); }
   else if (a === "examples") { S.examples = !S.examples; save("settings"); render(); }
   else if (a === "askreset") { ui.confirmReset = true; render(); }
   else if (a === "cancelreset") { ui.confirmReset = false; render(); }

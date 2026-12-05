@@ -1,3 +1,9 @@
 name = "nutritrack"  # must match the Worker name in the Cloudflare dashboard
 main = "worker.js"
 compatibility_date = "2025-01-01"
+
+# The app itself: relay/public is served at "/", and only the USDA relay paths run the Worker first.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/fdc/*", "/health"]

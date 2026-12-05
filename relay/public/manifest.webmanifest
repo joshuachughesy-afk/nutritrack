@@ -1,0 +1,36 @@
+{
+ "name": "Sapling",
+ "short_name": "Sapling",
+ "description": "Fuel your training. Cover every nutrient. Grow a forest.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f5f6f1",
+ "theme_color": "#1f7a4d",
+ "categories": [
+  "health",
+  "fitness",
+  "food"
+ ],
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

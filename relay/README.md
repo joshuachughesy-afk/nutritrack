@@ -1,4 +1,7 @@
-# Sapling USDA relay
+# Sapling web app + USDA relay
+
+This Worker does two jobs: it serves the installable Sapling web app from `public/` at `/` (so it works as a home-screen app on a phone), and it relays USDA food searches at `/fdc/...`.
+Rebuild `public/index.html` after changing `web/sapling.html` with `python tools/build_web_app.py`.
 
 A tiny Cloudflare Worker so people using Sapling get lab-verified USDA food data without their own API key.
 

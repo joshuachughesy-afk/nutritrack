@@ -21,6 +21,12 @@ flet run --web src/main.py    # in your browser
 
 ## Put it on your phone
 
+**iPhone (no Mac needed):** open your Sapling address in Safari (the Cloudflare Worker in `relay/` serves the app), tap
+**Share → Add to Home Screen**, and it opens full-screen with its own icon, works offline and searches USDA and Open Food
+Facts when online. Data stays on the phone; Profile has Save a backup / Restore a backup.
+
+**Native builds:**
+
 ```bash
 flet build apk     # Android (needs Flutter SDK + Android SDK; flet installs what it can)
 flet build ipa     # iPhone (needs a Mac with Xcode)

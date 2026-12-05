@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121a15" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sapling">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Sapling: fuel your training, cover every nutrient and grow a forest.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}</style>
+<script>window.SAPLING_APP = true;</script>
+</head>
+<body>
+<title>Sapling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+/* Layout: one phone-width column, tinted backdrop per tab, floating cards, bottom tab bar. Same tokens as the app. */
+:root {
+  --bg: #f5f6f1; --card: #ffffff; --soft: #f0f2ec; --soft2: #e6eae2; --ink: #16201a; --muted: #5d6b63; --line: #dde3dc;
+  --accent: #1f7a4d; --accent-soft: #5fbf86; --accent-tint: #d2f1df; --on-accent: #ffffff;
+  --protein: #4c7cf0; --carbs: #f2a93b; --fat: #e0609a; --water: #2f9be0; --fire: #f2622e; --shield: #4c7cf0;
+  --warn: #b8691b; --warn-tint: #fbecd9; --danger: #c43d35;
+  --tint-today: #e3ebf5; --tint-foods: #fbeed8; --tint-stack: #ebe5fa; --tint-progress: #d9f0de; --tint-profile: #e3ecf2;
+  --sky-top: #d7efff; --sky-bottom: #e9f7e6; --tint-xmas: #f7e2df;
+  --shadow: 0 14px 32px -12px rgba(11, 46, 28, .16), 0 1px 3px rgba(11, 46, 28, .05);
+  --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1612; --card: #151e19; --soft: #1c2721; --soft2: #223029; --ink: #e6eee9; --muted: #9fb0a6; --line: #2c3a33;
+  --accent: #6fd39a; --accent-soft: #3f9a68; --accent-tint: #1d4a33; --on-accent: #06210f;
+  --warn: #f0b264; --warn-tint: #3a2a14; --danger: #ff8a80;
+  --tint-today: #1d2838; --tint-foods: #33291a; --tint-stack: #2a2440; --tint-progress: #16332a; --tint-profile: #1c2a33;
+  --sky-top: #14324a; --sky-bottom: #173a2a; --shadow: 0 14px 32px -12px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.05);
+  --tint-xmas: #3a1d21; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1612; --card: #151e19; --soft: #1c2721; --soft2: #223029; --ink: #e6eee9; --muted: #9fb0a6; --line: #2c3a33;
+  --accent: #6fd39a; --accent-soft: #3f9a68; --accent-tint: #1d4a33; --on-accent: #06210f;
+  --warn: #f0b264; --warn-tint: #3a2a14; --danger: #ff8a80;
+  --tint-today: #1d2838; --tint-foods: #33291a; --tint-stack: #2a2440; --tint-progress: #16332a; --tint-profile: #1c2a33;
+  --sky-top: #14324a; --sky-bottom: #173a2a; --shadow: 0 14px 32px -12px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.05);
+  --tint-xmas: #3a1d21; color-scheme: dark }
+* { box-sizing: border-box }
+html, body { height: 100% }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px }
+.app { max-width: 460px; margin: 0 auto; min-height: 100%; position: relative;
+  background: linear-gradient(180deg, var(--tint) 0, var(--bg) 380px); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+.screen { padding: 14px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px }
+h1 { font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -.01em; text-wrap: balance }
+h2 { font-size: 17px; font-weight: 600; margin: 0 }
+.eyebrow { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase }
+.muted { color: var(--muted) } .small { font-size: 12px } .label { font-size: 13px; font-weight: 600 }
+.num { font-variant-numeric: tabular-nums }
+.card { background: var(--card); border-radius: 24px; box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.row { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.grow { flex: 1; min-width: 0 }
+.between { justify-content: space-between }
+.head { display: flex; align-items: center; gap: 10px }
+.tile { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent) }
+.tile svg { width: 18px; height: 18px }
+.ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.btn { border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent); color: var(--on-accent) }
+.btn.tonal { background: var(--accent-tint); color: var(--ink) }
+.btn.ghost { background: transparent; color: var(--accent); padding: 8px 10px }
+.btn.outline { background: transparent; border: 1px solid var(--line); color: var(--ink) }
+.btn.wide { width: 100%; justify-content: center; padding: 14px }
+.btn:disabled { opacity: .45; cursor: default }
+.icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--soft2); display: grid; place-items: center; color: var(--ink) }
+.icon-btn.accent { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent) }
+.icon-btn svg { width: 20px; height: 20px }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card) }
+.seg button { flex: 1; border: 0; background: transparent; padding: 9px 6px; font-size: 14px; color: var(--ink) }
+.seg button[aria-pressed="true"] { background: var(--accent-tint); font-weight: 600 }
+.chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+  background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); color: var(--ink) }
+.bar { position: relative; height: 8px; border-radius: 999px; background: var(--soft2); overflow: visible }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--c, var(--accent)); transition: width .7s cubic-bezier(.2,.8,.2,1) }
+.bar > i.extra { opacity: .4 }
+.bar > b { position: absolute; top: -3px; bottom: -3px; width: 3px; border-radius: 2px; background: var(--ink); transform: translateX(-1.5px) }
+.note { border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 13px;
+  background: color-mix(in srgb, var(--c, var(--accent)) 12%, transparent) }
+.note svg { width: 18px; height: 18px; flex: none; color: var(--c, var(--accent)) }
+input[type=search], input[type=number], input[type=text], select, textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 11px 12px; min-width: 0 }
+textarea { resize: vertical }
+/* header */
+.top { display: flex; align-items: flex-start; gap: 8px }
+.date-btn { border: 0; background: none; padding: 0; text-align: left }
+/* ring */
+.summary { display: flex; align-items: center; gap: 22px; justify-content: center }
+.ring { position: relative; width: 148px; height: 148px; flex: none }
+.ring svg { width: 148px; height: 148px; transform: rotate(-90deg) }
+.ring circle { fill: none; stroke-width: 14 }
+.ring .track { stroke: var(--soft2) }
+.ring .val { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1) }
+.ring .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center }
+.big { font-size: 30px; font-weight: 800; line-height: 1 }
+.macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.macro .v { font-size: 16px; font-weight: 800 }
+/* tree card */
+.tree-card { background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); }
+.tree-wrap { position: relative; width: 140px; height: 150px; flex: none }
+.tree-wrap img { width: 128px; height: 128px; position: absolute; left: 6px; top: 8px; transition: transform .9s cubic-bezier(.3,1.6,.4,1) }
+.tree-wrap canvas, .forest canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.track5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px }
+.track5 i { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 18%, transparent) }
+.track5 i.on { background: var(--accent-soft) }
+/* meals */
+.entry { display: flex; align-items: center; gap: 10px; padding: 7px 6px 7px 8px; border-radius: 14px; background: var(--soft); border: 0; width: 100%; text-align: left }
+.glyph { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c) }
+.glyph svg { width: 16px; height: 16px }
+.divider { height: 1px; background: var(--line); margin: 4px 0 }
+/* water */
+.glass { position: relative; height: 100px; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--water) 12%, transparent) }
+.glass .level { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #7cc8f2, #2f8fd6); border-radius: 16px; transition: height .8s cubic-bezier(.2,.8,.2,1) }
+.glass .pill { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: color-mix(in srgb, var(--card) 80%, transparent);
+  border-radius: 14px; padding: 4px 14px; text-align: center }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+/* supplements */
+.dose { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 12px; border: 0; background: transparent; width: 100%; text-align: left }
+.check { width: 24px; height: 24px; border-radius: 99px; border: 2px solid var(--line); flex: none; display: grid; place-items: center }
+.check.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.check svg { width: 14px; height: 14px }
+.due { --c: var(--warn); }
+/* nav */
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--card); box-shadow: 0 -6px 24px -12px rgba(0,0,0,.25);
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) }
+nav.tabs .inner { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr) }
+nav.tabs button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-size: 12px; color: var(--muted) }
+nav.tabs button span.ic { width: 54px; height: 30px; border-radius: 999px; display: grid; place-items: center; transition: background .25s }
+nav.tabs button svg { width: 22px; height: 22px }
+nav.tabs button[aria-current="page"] { color: var(--ink); font-weight: 600 }
+nav.tabs button[aria-current="page"] span.ic { background: var(--accent-tint) }
+.fab { position: fixed; z-index: 19; right: max(16px, calc((100vw - 460px) / 2 + 16px)); bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  border: 0; border-radius: 18px; padding: 14px 18px; font-weight: 600; display: flex; gap: 8px; align-items: center;
+  background: var(--accent-tint); color: var(--ink); box-shadow: 0 10px 24px -8px rgba(11,46,28,.35) }
+.fab svg { width: 20px; height: 20px }
+/* sheet + toast */
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(8, 18, 12, .42); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s }
+.sheet { width: 100%; max-width: 460px; max-height: 88vh; overflow: auto; background: var(--bg); border-radius: 26px 26px 0 0;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 12px; animation: rise .28s cubic-bezier(.2,.8,.2,1) }
+.grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 2px auto 4px }
+.list-btn { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border: 0; background: transparent; width: 100%; text-align: left; border-radius: 12px }
+.list-btn:hover { background: var(--soft) }
+.toast { position: fixed; z-index: 60; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(420px, calc(100vw - 32px)); background: #1b2620; color: #f1f5f2; border-radius: 14px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); animation: rise .25s }
+.toast button { border: 0; background: none; color: #8fe3b0; font-weight: 700 }
+@keyframes rise { from { transform: translateY(24px); opacity: 0 } }
+.toast { animation-name: toastIn } @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0 } }
+@keyframes fade { from { opacity: 0 } }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
+.cal button { aspect-ratio: 1; border: 0; border-radius: 9px; background: color-mix(in srgb, #8a6a4a 10%, transparent); padding: 0; position: relative; overflow: hidden }
+.cal button.missed { background: transparent; border: 1px solid var(--line) }
+.cal button.today { outline: 2px solid var(--accent) }
+.cal button img { width: 100%; height: 100% }
+.cal button span { position: absolute; left: 3px; top: 1px; font-size: 10px; color: var(--muted); font-weight: 600 }
+.cal .dow { text-align: center; font-size: 12px; color: var(--muted) }
+.forest { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 10; max-width: 100%; touch-action: pan-y; cursor: grab; background: var(--soft) }
+.forest img, #forestView { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none }
+.forest .fly { position: absolute; right: 8px; top: 8px }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.stat { background: var(--soft); border-radius: 14px; padding: 12px; min-width: 0 }
+.stat b { font-size: 18px; font-weight: 800; display: block }
+.reward { background: var(--soft); border-radius: 14px; padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 600 }
+.reward.on { background: color-mix(in srgb, var(--accent) 14%, transparent) }
+.reward svg { width: 20px; height: 20px; display: block; margin: 0 auto 4px; color: var(--muted) }
+.reward.on svg { color: var(--accent) }
+.seeds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+.seed { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 6px 2px; font-size: 11px; font-weight: 600; text-align: center }
+.seed img { width: 56px; height: 56px; display: block; margin: 0 auto }
+.seed[aria-pressed="true"] { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)) }
+.seed:disabled img { opacity: .3 }
+.chart { width: 100%; height: auto; display: block }
+.chart text { fill: var(--muted); font-size: 10px }
+.daychips { display: flex; justify-content: space-between; gap: 4px }
+.daychips button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--soft2); font-weight: 800 }
+.daychips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent) }
+.example { --c: #7b61ff }
+.switch { width: 46px; height: 28px; border-radius: 99px; border: 0; background: var(--soft2); position: relative; flex: none; transition: background .2s }
+.switch::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s }
+.switch[aria-checked="true"] { background: var(--accent) } .switch[aria-checked="true"]::after { transform: translateX(18px) }
+.loading { padding: 40px 16px; text-align: center; color: var(--muted) }
+/* Christmas: a string of fairy lights across a card, and the advent banner */
+.garland { position: absolute; left: 0; right: 0; top: 0; height: 26px; pointer-events: none; z-index: 2 }
+.garland svg { width: 100%; height: 26px; display: block; overflow: visible }
+.garland ellipse { animation: glow 1.6s ease-in-out infinite; filter: drop-shadow(0 0 3px currentColor) }
+@keyframes glow { 50% { opacity: .35 } }
+.tree-card { position: relative; overflow: hidden; padding-top: 26px }
+.xmas { border-radius: 22px; padding: 16px; color: #fff8ee; display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow);
+  background: radial-gradient(circle at 85% 20%, rgba(255,216,77,.35), transparent 40%), linear-gradient(135deg, #b3261e, #7a1418 55%, #1f5c3a) }
+.xmas .count { font-size: 34px; font-weight: 800; line-height: 1; text-align: center; min-width: 58px }
+.xmas .count small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .85 }
+.xmas b { font-size: 17px; display: block }
+.xmas span { font-size: 13px; opacity: .9 }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70 }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important } }
+</style>
+
+<div class="app" id="app" style="--tint: var(--tint-today)">
+  <div class="loading" id="boot">Loading Sapling…</div>
+</div>
+<button class="fab" id="fab" hidden></button>
+<nav class="tabs" aria-label="Sections"><div class="inner" id="tabs"></div></nav>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fbf86"/><stop offset="1" stop-color="#1f7a4d"/></linearGradient>
+  <linearGradient id="ringOver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2622e"/><stop offset="1" stop-color="#e0473f"/></linearGradient>
+</defs></svg>
+
+<script>
+"use strict";
+/* ---------------- icons (Material Symbols Rounded paths, 24px) ---------------- */
+const P = {
+  sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 1 0 0-2H2a1 1 0 1 0 0 2zm18 0h2a1 1 0 1 0 0-2h-2a1 1 0 1 0 0 2zM11 2v2a1 1 0 1 0 2 0V2a1 1 0 1 0-2 0zm0 18v2a1 1 0 1 0 2 0v-2a1 1 0 1 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z",
+  fork: "M16 6v6c0 1.1.9 2 2 2h1v7a1 1 0 0 0 2 0V3.13c0-.65-.61-1.13-1.24-.98C17.6 2.68 16 4.51 16 6zm-5 3H9V3a1 1 0 0 0-2 0v6H5V3a1 1 0 0 0-2 0v6c0 2.21 1.79 4 4 4v8a1 1 0 0 0 2 0v-8c2.21 0 4-1.79 4-4V3a1 1 0 0 0-2 0v6z",
+  pill: "M19 4H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-4 10h-2v2a1 1 0 0 1-2 0v-2H9a1 1 0 0 1 0-2h2v-2a1 1 0 0 1 2 0v2h2a1 1 0 0 1 0 2z",
+  tree: "M14.62 17H17c.85 0 1.31-1 .76-1.65L13.88 10.8h1.05a1 1 0 0 0 .79-1.62L12.79 5.45a1 1 0 0 0-1.58 0L8.28 9.18a1 1 0 0 0 .79 1.62h1.05l-3.88 4.55A1 1 0 0 0 7 17h2.38v3a1 1 0 0 0 1 1h3.24a1 1 0 0 0 1-1v-3z",
+  person: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.66-5.33-4-8-4z",
+  plus: "M18 13h-5v5a1 1 0 0 1-2 0v-5H6a1 1 0 0 1 0-2h5V6a1 1 0 0 1 2 0v5h5a1 1 0 0 1 0 2z",
+  left: "M14.71 6.71a1 1 0 0 0-1.42 0L8.7 11.3a1 1 0 0 0 0 1.41l4.59 4.59a1 1 0 0 0 1.41-1.41L10.83 12l3.88-3.88a1 1 0 0 0 0-1.41z",
+  right: "M9.29 6.71a1 1 0 0 0 0 1.41L13.17 12l-3.88 3.88a1 1 0 1 0 1.41 1.41l4.59-4.59a1 1 0 0 0 0-1.41L10.7 6.7a1 1 0 0 0-1.41.01z",
+  check: "M8.8 15.9 4.9 12a1 1 0 0 0-1.4 1.4l4.6 4.6a1 1 0 0 0 1.4 0L20.5 7a1 1 0 0 0-1.4-1.4L8.8 15.9z",
+  close: "M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89a1 1 0 0 0 0-1.4z",
+  drop: "M12.66 2.58a1 1 0 0 0-1.32 0C7.12 6.43 5 9.81 5 12.8 5 17.24 8.13 20 12 20s7-2.76 7-7.2c0-2.99-2.12-6.37-6.34-10.22z",
+  timer: "M10 3h4a1 1 0 0 0 0-2h-4a1 1 0 0 0 0 2zm9.03 4.39.75-.75a1 1 0 0 0-1.41-1.41l-.75.75A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM13 13a1 1 0 0 1-2 0V9a1 1 0 0 1 2 0v4z",
+  bolt: "M10.67 21h-1l1-7H7.17c-.88 0-.33-.75-.31-.78C8.15 10.94 10.1 7.54 12.7 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.66 17.62 10.67 21 10.67 21z",
+  spa: "M15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63a12.18 12.18 0 0 0-3.55 7.63c1.28.68 2.46 1.56 3.49 2.63a12.04 12.04 0 0 1 3.49-2.63zM2 10a10 10 0 0 0 10 10 10 10 0 0 0-10-10zm10 10a10 10 0 0 0 10-10 10 10 0 0 0-10 10z",
+  fish: "M12 20c4.42 0 8-3.58 8-8s-3.58-8-8-8-8 3.58-8 8 3.58 8 8 8zm-4-9h8a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2z",
+  bread: "M18.5 4h-13A3.5 3.5 0 0 0 4 10.75V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8.25A3.5 3.5 0 0 0 18.5 4z",
+  apple: "M17.5 9.5c-1.8 0-2.6.9-3.6.9s-1.8-.9-3.6-.9C7.9 9.5 6 11.6 6 14.6 6 18 8.2 21 10 21c1 0 1.3-.6 2-.6s1 .6 2 .6c1.8 0 4-3 4-6.4 0-2.6-1.3-4.2-2.5-5.1zM13.4 3.5c.5-.6 1.3-1 2.1-1 .1.9-.2 1.8-.8 2.4-.5.6-1.3 1-2.1 1-.1-.9.3-1.8.8-2.4z",
+  leaf: "M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z",
+  cup: "M18 3H6c-.55 0-1 .45-1 1l1.8 16.1c.1.5.5.9 1 .9h8.4c.5 0 .9-.4 1-.9L19 4c0-.55-.45-1-1-1zm-1.3 5H7.3l-.3-3h10l-.3 3z",
+  egg: "M12 3C8.5 3 6 8.5 6 13c0 3.87 2.69 7 6 7s6-3.13 6-7c0-4.5-2.5-10-6-10z",
+  grain: "M7 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm5 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm5-5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-5-5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  food: "M8.1 13.34 3.91 9.16a4 4 0 0 1 0-5.66l7.02 7.02-2.83 2.82zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87a1 1 0 0 0 1.41 1.41L12 14.41l6.88 6.88a1 1 0 0 0 1.41-1.41L13.41 13l1.47-1.47z",
+  fire: "M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z",
+  shield: "M11.19 1.36 4.19 4.47C3.47 4.79 3 5.51 3 6.3V11c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6.3c0-.79-.47-1.51-1.19-1.83l-7-3.11a2 2 0 0 0-1.62 0z",
+  edit: "M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1a.5.5 0 0 0-.15.36zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+  plane: "M2.5 19h19a1 1 0 0 1 0 2h-19a1 1 0 0 1 0-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43a1 1 0 0 0-.99-.25l-.67.18a1 1 0 0 0-.67 1.28L8.7 11.5l-4.97 1.33-1.58-1.24a1 1 0 0 0-.88-.17l-.33.09a1 1 0 0 0-.63 1.36l1.86 3.21c.23.39.68.58 1.11.46l16.24-4.36c.81-.23 1.28-1.05 1.07-1.84z",
+  lock: "M18 8h-1V6A5 5 0 0 0 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z",
+  star: "M12 17.27 16.15 19.78c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08L12 17.27z",
+  info: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 15a1 1 0 0 1-1-1v-4a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1zm1-8h-2V7h2v2z",
+  replay: "M12 5V2.21c0-.45-.54-.67-.85-.35L7.36 5.65a.5.5 0 0 0 0 .71l3.78 3.78c.32.31.86.09.86-.36V7c3.73 0 6.68 3.42 5.86 7.29-.47 2.27-2.31 4.1-4.57 4.57-3.57.75-6.75-1.7-7.23-5.01a1 1 0 0 0-.98-.85 1 1 0 0 0-.98 1.15c.62 4.39 4.8 7.64 9.53 6.72 3.12-.61 5.63-3.12 6.24-6.24C19.08 9.86 15.98 5 12 5z",
+  notes: "M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm1 15H8a1 1 0 0 1 0-2h7a1 1 0 0 1 0 2zm0-4H8a1 1 0 0 1 0-2h7a1 1 0 0 1 0 2zm-2-4V3.5L18.5 9H13z",
+  search: "M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l4.25 4.25a1.05 1.05 0 0 0 1.49-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+};
+const svg = (k, extra = "") => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}><path fill="currentColor" d="${P[k] || P.star}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const fmt = v => { v = v || 0; const a = Math.abs(v); return a >= 100 ? Math.round(v).toLocaleString("en-GB") : a >= 10 ? (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") : (Math.round(v * 10) / 10).toString(); };
+const kcalFmt = v => Math.round(v || 0).toLocaleString("en-GB");
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const shiftKey = (k, n) => { const d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const todayKey = () => keyOf(new Date());
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + (m || 0); };
+const waterFmt = ml => ml >= 1000 ? `${(Math.round(ml / 50) / 20).toFixed(2).replace(/0$/, "").replace(/\.0$/, "")} L` : `${Math.round(ml)} ml`;
+const uid = () => Math.random().toString(36).slice(2, 10);
+const SCHED = { wake: "07:00", sleep: "23:00", breakfast: "08:00", lunch: "12:30", dinner: "18:30" };
+const MEALS = [["breakfast", "Breakfast", "egg"], ["lunch", "Lunch", "food"], ["dinner", "Dinner", "fork"], ["snacks", "Snacks", "apple"]];
+const GLYPH = { Protein: ["food", "#4c7cf0"], Dairy: ["cup", "#5aa9d6"], Grains: ["bread", "#e0a33d"], Legumes: ["grain", "#a0663c"],
+  Fruit: ["apple", "#e0473f"], Vegetables: ["leaf", "#2f9a5a"], "Nuts & fats": ["egg", "#c08a3e"] };
+
+/* ---------------- state + storage ---------------- */
+let D;               // exported app data (foods, targets, supplements, example history…)
+let FOOD = {};       // food id -> food
+const STANDALONE = !!window.SAPLING_APP;   // the installed web app (set by the page that hosts it), not the in-chat copy
+const DEFAULT = () => ({ v: 1, profile: { sex: "male", training: "hybrid", goal: "maintain", days: [1, 2, 4, 5, 6] },
+  stack: [], recents: [], seed: "oak", theme: "system", effects: true, preview: "", examples: !STANDALONE, peaks: {}, saved: {} });
+let S = DEFAULT();   // settings
+let DAYS = {};       // dateKey -> {entries:[], water:[], doses:{}, dayType}
+let ui = { tab: "today", date: todayKey(), trend: 14 };
+let store = { db: null, uid: null, mode: "memory" };
+const dirty = new Set(); let flushTimer = null, flushing = false;
+
+function day(k) { return DAYS[k] || (DAYS[k] = { entries: [], water: [], doses: {}, dayType: null }); }
+function lsGet() { try { return JSON.parse(localStorage.getItem("sapling") || "null"); } catch { return null; } }
+function lsSet() { try { localStorage.setItem("sapling", JSON.stringify({ S, DAYS })); return true; } catch { return false; } }
+function save(...keys) { keys.forEach(k => dirty.add(k)); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 600); }
+async function flush() {
+  if (flushing) { flushTimer = setTimeout(flush, 400); return; }
+  flushing = true;
+  const keys = [...dirty]; dirty.clear();
+  try {
+    if (store.db && store.uid) {
+      const root = store.db.doc(`data/users/${store.uid}/sapling`);
+      for (const k of keys) {               // one write at a time per document
+        if (k === "settings") await root.set(JSON.parse(JSON.stringify(S)));
+        else await root.collection("days").doc(k).set(JSON.parse(JSON.stringify(day(k))));
+      }
+    } else lsSet();
+  } catch (e) { keys.forEach(k => dirty.add(k)); if (!lsSet()) toast("Couldn't save just now. Your changes are kept on this page."); }
+  flushing = false;
+}
+async function boot() {
+  try {
+    const r = await fetch("data.json"); D = await r.json();
+  } catch { $("#boot").textContent = "Sapling couldn't load its food data. Reload the page to try again."; return; }
+  D.foods.forEach(f => FOOD[f.id] = f);
+  const local = lsGet();
+  if (local) { S = { ...DEFAULT(), ...local.S }; DAYS = local.DAYS || {}; store.mode = "browser"; }
+  registerSaved(); applyTheme(); render();
+  // Private per-person storage when the viewer is signed in; this browser otherwise.
+  try {
+    if (window.claude?.use) {
+      const timeout = new Promise(res => setTimeout(() => res(null), 10000));
+      const [db, user] = await Promise.all([Promise.race([claude.use("db"), timeout]), Promise.race([claude.use("user"), timeout])]);
+      const id = user ? await user.id() : null;
+      if (db && id) {
+        store.db = db; store.uid = id;
+        const root = db.doc(`data/users/${id}/sapling`);
+        const snap = await Promise.race([root.get(), timeout]);
+        if (snap && snap.exists) {
+          S = { ...DEFAULT(), ...snap.data() };
+          const days = await Promise.race([root.collection("days").get?.() ?? null, timeout]);
+          if (days && days.docs) { DAYS = {}; days.docs.forEach(d => DAYS[d.id] = JSON.parse(JSON.stringify(d.data()))); }
+          store.mode = "account";
+        } else if (snap) {
+          store.mode = "account";
+          if (local) { save("settings", ...Object.keys(DAYS)); }   // move this browser's log into the account
+        }
+        registerSaved(); applyTheme(); render();
+      }
+    }
+  } catch (e) { /* keep the browser copy */ }
+}
+
+/* ---------------- nutrition logic (ported from the app) ---------------- */
+function isTraining(k) { const dt = day(k).dayType; if (dt) return dt === "training"; return S.profile.days.includes(dateOf(k).getDay()); }
+function creatineDaily() { return S.stack.filter(s => s.active).reduce((a, s) => a + (s.creatine || 0) * s.times.length, 0); }
+function targets(k) {
+  const p = S.profile, dt = isTraining(k) ? "training" : "rest";
+  const t = D.targets[`${p.sex}|${p.training}|${p.goal}|${dt}`];
+  const c = creatineDaily(); const creatineMl = c >= 15 ? 1000 : c > 0 ? 500 : 0;
+  return { ...t, dayType: dt, water: t.water + creatineMl, creatineMl, tr: D.training[p.training] };
+}
+function totals(k) {
+  const tot = {}, food = {}, supps = {};
+  const add = (o, n, f = 1) => { for (const key in n) o[key] = (o[key] || 0) + n[key] * f; };
+  day(k).entries.forEach(e => { add(tot, e.n); add(food, e.n); });
+  for (const key in day(k).doses) { const [sid] = key.split("|"); const s = S.stack.find(x => x.id === sid); if (s) { add(tot, s.n); add(supps, s.n); } }
+  const water = day(k).water.reduce((a, b) => a + b, 0);
+  return { tot, food, supps, water };
+}
+function microStatus(m, tgt, total, supp) {
+  const [target, ul] = tgt; if (!target) return [0, "none"];
+  const pct = total / target;
+  if (m.limit) return [pct, pct > 1 ? "over" : "ok-limit"];
+  const base = m.scope === "supplement" ? supp : total;
+  if (ul && m.scope && base > ul) return [pct, "over"];
+  return [pct, pct >= 1 ? "met" : pct >= .5 ? "mid" : "low"];
+}
+const band = (a, t, full, zero) => clamp01(1 - ((t ? Math.abs(a / t - 1) : 1) - full) / (zero - full));
+function doseCounts(k) { const sched = S.stack.filter(s => s.active).reduce((a, s) => a + s.times.length, 0); return [sched, Object.keys(day(k).doses).length]; }
+function scoreDay(k) {
+  const t = targets(k), { tot, supps, water } = totals(k), [sched, taken] = doseCounts(k);
+  const g = key => tot[key] || 0;
+  const parts = [["kcal", 20, 20 * band(g("kcal"), t.kcal, .10, .30)], ["protein", 15, 15 * clamp01((g("protein") / t.protein - .5) / .4)],
+                 ["carbs", 10, 10 * band(g("carbs"), t.carbs, .15, .40)], ["fat", 5, 5 * band(g("fat"), t.fat, .20, .50)]];
+  const goals = D.micros.filter(m => !m.limit);
+  const cov = goals.reduce((a, m) => a + Math.min(g(m.key) / t.micros[m.key][0], 1), 0) / goals.length;
+  const over = D.micros.filter(m => microStatus(m, t.micros[m.key], g(m.key), supps[m.key] || 0)[1] === "over").length;
+  parts.push(["micros", 20, Math.max(0, 20 * cov - 2 * over)], ["water", 15, 15 * clamp01(water / t.water)]);
+  if (sched > 0) parts.push(["supps", 10, 10 * Math.min(taken, sched) / sched]);
+  const max = parts.reduce((a, p) => a + p[1], 0), raw = parts.reduce((a, p) => a + p[2], 0);
+  let score = Math.round(raw * 100 / max);
+  if (g("kcal") > t.kcal * 1.25 && score > D.treeDay - 5) score = D.treeDay - 5;
+  return { score, parts: Object.fromEntries(parts.map(p => [p[0], { max: p[1] * 100 / max, pts: p[2] * 100 / max }])) };
+}
+const stageFor = s => D.stages.reduce((st, [lo], i) => s >= lo ? i : st, 0);
+const hasLog = k => day(k).entries.length > 0 || day(k).water.length > 0;
+const EX = () => S.examples ? Object.fromEntries(D.history.map(h => [h.date, h])) : {};
+function dayScore(k) {   // your own log wins; otherwise the example history
+  if (hasLog(k) || Object.keys(day(k).doses).length) return scoreDay(k).score;
+  const ex = EX()[k]; return ex ? ex.score : null;
+}
+function speciesFor(k) { return day(k).species || EX()[k]?.species || S.seed; }
+function history() {
+  const today = todayKey(); const ex = EX();
+  const keys = new Set([...Object.keys(ex), ...Object.keys(DAYS).filter(k => hasLog(k))]);
+  const first = [...keys].sort()[0] || today;
+  const h = { streak: 0, best: 0, shields: 0, points: 0, treeDays: 0, marks: {}, scores: {} };
+  for (let k = first; k <= today; k = shiftKey(k, 1)) {
+    const s = dayScore(k); h.scores[k] = s;
+    if (s != null) h.points += s;
+    if (s != null && s >= D.treeDay) { h.streak++; h.treeDays++; if (h.streak % 7 === 0) h.shields = Math.min(2, h.shields + 1); h.marks[k] = "tree"; }
+    else if (k === today) h.marks[k] = "today";
+    else if (h.shields > 0 && h.streak > 0) { h.shields--; h.marks[k] = "shielded"; }
+    else { h.streak = 0; h.marks[k] = "missed"; }
+    h.best = Math.max(h.best, h.streak);
+  }
+  return h;
+}
+function levelInfo(points) {
+  let level = 1; D.levels.forEach((lv, i) => { if (points >= lv) level = i + 1; });
+  const cur = D.levels[level - 1], next = D.levels[level];
+  return { level, next, progress: next ? (points - cur) / (next - cur) : 1, toNext: next ? next - points : 0 };
+}
+/* pacing */
+function interp(pts, x) { if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; if (x <= x1) return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  return pts[pts.length - 1][1]; }
+function pace(k) {
+  if (k !== todayKey()) return null;
+  const m = nowMin(); if (m < toMin(SCHED.breakfast) + 30 || m > toMin(SCHED.sleep)) return null;
+  const food = interp([[toMin(SCHED.wake), 0], [toMin(SCHED.breakfast) + 30, .25], [toMin(SCHED.lunch) + 30, .55], [toMin(SCHED.dinner) + 45, .9], [toMin(SCHED.sleep) - 60, 1]], m);
+  const wat = interp([[toMin(SCHED.wake), 0], [toMin(SCHED.sleep) - 60, 1]], m);
+  const t = targets(k), { tot, water } = totals(k);
+  const rows = [["kcal", "calories", t.kcal, tot.kcal || 0, food, false], ["protein", "protein", t.protein, tot.protein || 0, food, true],
+    ["carbs", "carbs", t.carbs, tot.carbs || 0, food, false], ["fat", "fat", t.fat, tot.fat || 0, food, false], ["water", "water", t.water, water, wat, true]];
+  return rows.map(([key, label, target, actual, share, aheadOk]) => {
+    const exp = target * share;
+    const status = share < .12 ? "early" : actual < exp * .8 ? "behind" : (actual > exp * 1.2 && actual > target * .3) ? "ahead" : "on";
+    return { key, label, share, exp, actual, status, aheadOk };
+  });
+}
+function coach(rows, logged) {
+  if (!logged) return [false, "Nothing logged yet today. Add what you've had so far to see how you're pacing."];
+  const rel = rows.filter(r => r.status !== "early");
+  if (!rel.length) return [true, "Early in the day. Your targets are set."];
+  const join = w => w.length === 1 ? w[0] : w.slice(0, -1).join(", ") + " and " + w[w.length - 1];
+  const behind = rel.filter(r => r.status === "behind" && r.key !== "water"), w = rel.find(r => r.key === "water" && r.status === "behind");
+  const ahead = rel.filter(r => r.status === "ahead" && !r.aheadOk), parts = [];
+  if (behind.length) parts.push(`A bit behind on ${join(behind.map(r => r.label))} for this time of day. Your ${currentMeal()} can catch you up`);
+  if (w) parts.push(`${parts.length ? "Also, d" : "D"}rink about ${waterFmt(Math.max(0, w.exp - w.actual))} over the next few hours`);
+  if (ahead.length) parts.push(`Ahead on ${join(ahead.map(r => r.label))}, so go a little lighter later`);
+  return parts.length ? [false, parts.join(". ") + "."] : [true, "Right on pace. Nice work."];
+}
+function currentMeal() {
+  const m = nowMin(); let meal = m < toMin(SCHED.lunch) - 45 ? "breakfast" : m < toMin(SCHED.dinner) - 45 ? "lunch" : m < toMin(SCHED.dinner) + 120 ? "dinner" : "snacks";
+  if (meal === "snacks") return meal;
+  const logged = new Set(day(ui.date).entries.map(e => e.meal)), order = ["breakfast", "lunch", "dinner"];
+  for (const c of order.slice(order.indexOf(meal))) if (!logged.has(c)) return c;
+  return "snacks";
+}
+function festive(k = todayKey()) {   // the Christmas season: 1-26 December, or the Christmas preview
+  if (S.preview) return S.preview === "christmas";
+  const d = dateOf(k); return d.getMonth() === 11 && d.getDate() <= 26;
+}
+const treeSrc = (k, species, stage) => festive(k) ? `trees/christmas/xmas_${stage}.png` : `trees/${season(k)}/${species}_${stage}.png`;
+const STEP = 3, NFRAMES = 360 / STEP;   // 120 camera positions, one every 3 degrees
+const forestTheme = () => festive() ? "christmas" : "winter";
+const forestSrc = (i, theme = forestTheme()) => `forest30/${theme}_${String(i * STEP).padStart(3, "0")}.jpg`;
+function garland() {
+  const cols = ["#ff4d4d", "#ffd84d", "#4dd2ff", "#7dff7a", "#ff8de0"], n = 14;
+  const pts = [...Array(n)].map((_, i) => [(i + .5) / n * 100, 10 + Math.sin(i / (n - 1) * Math.PI * 3) * 3]);
+  return `<div class="garland" aria-hidden="true"><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M0 6 ${pts.map(([x, y]) => `Q ${x - 3} ${y + 4} ${x} ${y}`).join(" ")} L100 6" fill="none" stroke="#2f4f3a" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    ${pts.map(([x, y], i) => `<ellipse cx="${x}" cy="${y + 3}" rx="1.1" ry="3" fill="${cols[i % 5]}" style="color:${cols[i % 5]};animation-delay:${(i % 5) * .3}s"/>`).join("")}</svg></div>`;
+}
+function xmasBanner() {
+  const t = dateOf(todayKey()), xmas = new Date(t.getFullYear(), 11, 25), n = Math.round((xmas - t) / 864e5);
+  const [num, unit, title, line] = n > 0
+    ? [n, n === 1 ? "sleep" : "sleeps", "until Christmas", n <= 7 ? "Nearly there. Your forest is lit up for the season." : "Your forest is dressed for the season. Every good day hangs another light."]
+    : n === 0 ? ["", "", "Merry Christmas!", "Enjoy today. A shield covers a missed day, so your streak is safe."]
+    : ["", "", "Happy holidays", "Your forest stays dressed until Boxing Day ends."];
+  return `<section class="xmas">${num !== "" ? `<div class="count num">${num}<small>${unit}</small></div>` : svg("star", 'width="40" height="40" style="color:#ffd84d;flex:none"')}<div><b>${title}</b><span>${line}</span></div></section>`;
+}
+function season(k = todayKey()) {
+  if (["spring", "summer", "autumn", "winter"].includes(S.preview)) return S.preview;
+  const m = dateOf(k).getMonth() + 1; return m >= 3 && m <= 5 ? "spring" : m <= 8 && m >= 6 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+}
+function effect() {
+  if (festive()) return "festive";
+  const hol = { christmas: "twinkle", new_year: "fireworks", easter: "petals", halloween: "bats", valentines: "hearts" }[S.preview];
+  if (hol) return hol;
+  const d = dateOf(todayKey()), md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (!S.preview) { if (md >= 1218 && md <= 1226) return "twinkle"; if (md >= 1230 || md <= 102) return "fireworks"; if (md === 214 || md === 213) return "hearts"; if (md >= 1027 && md <= 1031) return "bats"; }
+  return { spring: "sprouts", summer: "sun", autumn: "leaves", winter: "snow" }[season()];
+}
+function holidayGreeting() {
+  const k = S.preview || (() => { const d = dateOf(todayKey()), md = (d.getMonth() + 1) * 100 + d.getDate();
+    return md >= 1218 && md <= 1226 ? "christmas" : (md >= 1230 || md <= 102) ? "new_year" : md >= 1027 && md <= 1031 ? "halloween" : (md === 214 || md === 213) ? "valentines" : ""; })();
+  if (festive()) return "";   // the Christmas banner covers it
+  return { christmas: "Merry Christmas! Your forest is dressed for the holidays.", new_year: "Happy New Year! Here's to a forest full of good days.",
+    halloween: "Happy Halloween! Something's glowing in the valley tonight.", valentines: "Happy Valentine's Day. Look after yourself too.",
+    easter: "Happy Easter! See if you can spot the eggs." }[k] || "";
+}
+
+/* ---------------- typed logging ("2 eggs and toast") ---------------- */
+const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, half: .5, couple: 2, few: 3 };
+const SYN = { toast: "whole wheat bread", bread: "whole wheat bread", yoghurt: "yogurt", pb: "peanut butter", oj: "orange juice", porridge: "oats",
+  oatmeal: "oats", "protein shake": "whey protein", shake: "whey protein", whey: "whey protein", chicken: "chicken breast", rice: "white rice",
+  prawns: "shrimp", mince: "ground beef", nuts: "almonds", cheese: "cheddar", chocolate: "dark chocolate" };
+const UNITW = { g: 1, gram: 1, grams: 1, kg: 1000, ml: 1, l: 1000, oz: 28.35 };
+const UNITS = ["cup", "cups", "tbsp", "tsp", "slice", "slices", "scoop", "scoops", "handful", "can", "fillet", "breast", "portion", "piece", "pieces", "serving", "bowl", "container", "patty", "square", "squares"];
+const sing = w => w.length > 3 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 3 && w.endsWith("oes") ? w.slice(0, -2) : (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) ? w.slice(0, -1) : w;
+const toks = s => new Set((s.toLowerCase().match(/[a-z]+/g) || []).filter(t => !["of", "with", "the", "cooked", "fresh", "raw"].includes(t)).map(sing));
+function matchFood(name) {
+  let phrase = name.trim();
+  for (const k of Object.keys(SYN).sort((a, b) => b.length - a.length)) if (phrase === k || phrase === k + "s") { phrase = SYN[k]; break; }
+  const want = toks(phrase); if (!want.size) return [null, 0];
+  let best = null, bs = 0;
+  for (const f of D.foods) { const have = toks(f.name); let hit = 0; want.forEach(w => have.has(w) && hit++);
+    if (!hit) continue; const sc = hit / want.size - .02 * [...have].filter(h => !want.has(h)).length; if (sc > bs) { best = f; bs = sc; } }
+  return [best, bs];
+}
+function parseText(text) {
+  return text.toLowerCase().split(/,|\n|;|\+|\band\b|\bwith\b|&/).map(s => s.trim().replace(/\.$/, "")).filter(Boolean).map(item => {
+    let w = item.split(/\s+/).filter(x => !["big", "small", "large", "medium", "some"].includes(x)), q = null, unit = null;
+    const m = (w[0] || "").match(/^(\d+(?:[.,]\d+)?)(?:\/(\d+))?([a-z]*)$/);
+    if (m) { q = parseFloat(m[1].replace(",", ".")) / (m[2] ? +m[2] : 1); w = w.slice(1); if (m[3]) w.unshift(m[3]);
+      if (/^\d+\/\d+$/.test(w[0] || "")) { const [a, b] = w[0].split("/"); q += a / b; w = w.slice(1); } }
+    else if (w[0] === "½") { q = .5; w = w.slice(1); }
+    else if (w[0] in NUM) { q = NUM[w[0]]; w = w.slice(1); }
+    while (["a", "an", "of"].includes(w[0])) w = w.slice(1);
+    if (w[0] in UNITW || UNITS.includes(w[0])) { unit = w[0]; w = w.slice(1); if (w[0] === "of") w = w.slice(1); }
+    const [food, score] = matchFood(w.join(" "));
+    if (!food) return { text: item, food: null };
+    q = q ?? 1; let grams, label;
+    if (unit && UNITW[unit]) { grams = q * UNITW[unit]; label = `${fmt(q)} ${unit}`; }
+    else { const u = unit ? sing(unit === "bowl" ? "cup" : unit) : null;
+      const sv = (u && food.sv.find(s => new RegExp(`\\b${u}s?\\b`).test(s[0].toLowerCase()))) || food.sv[0];
+      if (sv[0].startsWith("½") && !unit) { grams = q * 2 * sv[1]; label = q === .5 ? sv[0] : `${fmt(q)} whole (${Math.round(grams)} g)`; }
+      else { grams = q * sv[1]; label = q === 1 ? sv[0] : `${fmt(q)} × ${sv[0]}`; } }
+    return { text: item, food, grams: Math.round(grams * 10) / 10, label, sure: score >= .6 };
+  });
+}
+
+/* ---------------- online food search (installed app only) ---------------- */
+const registerSaved = () => Object.values(S.saved || {}).forEach(f => { if (f && f.id && f.n) FOOD[f.id] = f; });
+const USDA_IDS = { 1003: "protein", 1004: "fat", 1005: "carbs", 1079: "fiber", 2000: "sugar", 1087: "calcium", 1089: "iron", 1090: "magnesium", 1092: "potassium",
+  1093: "sodium", 1095: "zinc", 1106: "vitA", 1162: "vitC", 1114: "vitD", 1109: "vitE", 1185: "vitK", 1178: "b12", 1190: "folate" };
+const OFF_MAP = { protein: ["proteins_100g", 1], carbs: ["carbohydrates_100g", 1], fat: ["fat_100g", 1], fiber: ["fiber_100g", 1], sugar: ["sugars_100g", 1],
+  sodium: ["sodium_100g", 1000], potassium: ["potassium_100g", 1000], calcium: ["calcium_100g", 1000], iron: ["iron_100g", 1000], magnesium: ["magnesium_100g", 1000],
+  zinc: ["zinc_100g", 1000], vitA: ["vitamin-a_100g", 1e6], vitC: ["vitamin-c_100g", 1000], vitD: ["vitamin-d_100g", 1e6], vitE: ["vitamin-e_100g", 1000],
+  vitK: ["vitamin-k_100g", 1e6], b12: ["vitamin-b12_100g", 1e6], folate: ["folates_100g", 1e6] };
+const num = v => { const f = parseFloat(v); return Number.isFinite(f) ? f : null; };
+const r2 = v => Math.round(v * 100) / 100;
+function parseUsda(f) {
+  const vals = {}; for (const x of f.foodNutrients || []) vals[x.nutrientId] = num(x.value);
+  const kcal = [1008, 2047, 2048].map(i => vals[i]).find(v => v != null); if (kcal == null) return null;
+  const n = { kcal: r2(kcal) };
+  for (const [id, key] of Object.entries(USDA_IDS)) if (vals[id] != null && vals[id] > 0) n[key] = r2(vals[id]);
+  if (!n.folate && vals[1177]) n.folate = r2(vals[1177]);
+  const sv = (f.foodMeasures || []).filter(m => num(m.gramWeight)).sort((a, b) => (a.rank || 99) - (b.rank || 99)).slice(0, 3)
+    .map(m => [`${(m.disseminationText || "serving").trim()} (${+num(m.gramWeight).toFixed(1)} g)`, num(m.gramWeight)]);
+  sv.push(["100 g", 100]);
+  const name = (f.description || "USDA food").trim(); const cat = typeof f.foodCategory === "string" ? f.foodCategory : "USDA";
+  return { id: "usda-" + f.fdcId, name: name[0].toUpperCase() + name.slice(1).toLowerCase(), cat, sv, n, src: "USDA" };
+}
+function parseOff(p) {
+  const m = p.nutriments || {}; let kcal = num(m["energy-kcal_100g"]);
+  if (kcal == null && num(m.energy_100g) != null) kcal = num(m.energy_100g) / 4.184;
+  if (kcal == null) return null;
+  const n = { kcal: r2(kcal) };
+  for (const [key, [field, mul]] of Object.entries(OFF_MAP)) {
+    let v = num(m[field]);
+    if (v == null && key === "folate") v = num(m["vitamin-b9_100g"]);
+    if (v == null && key === "sodium" && num(m.salt_100g) != null) v = num(m.salt_100g) / 2.5;
+    if (v) n[key] = r2(Math.max(0, v * mul));
+  }
+  let name = (p.product_name || "").trim() || "Unnamed product";
+  const brand = (Array.isArray(p.brands) ? p.brands[0] : String(p.brands || "").split(",")[0] || "").trim().replace(/^[a-z]{2}:/i, "");
+  if (brand && !name.toLowerCase().includes(brand.toLowerCase())) name += ` (${brand})`;
+  const sv = [], sq = num(p.serving_quantity);
+  if (sq && sq > 0) { let lab = (p.serving_size || "").trim() || `1 serving (${sq} g)`;
+    const bare = lab.match(/^(\d+(?:\.\d+)?)\s*(g|gr|grams?|ml)$/i); if (bare) lab = `${+bare[1]} ${/^g/i.test(bare[2]) ? "g" : "ml"}`;
+    if (!/\d+(\.\d+)?\s*(g|ml)\b/i.test(lab)) lab += ` (${sq} g)`; sv.push([lab, sq]); }
+  sv.push(["100 g", 100]);
+  return { id: "off-" + (p.code || name), name, cat: "Packaged", sv, n, src: "OFF" };
+}
+async function getJSON(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+  try { const r = await fetch(url, { signal: ctl.signal }); return await r.json(); } finally { clearTimeout(t); }
+}
+const OFF_FIELDS = "code,product_name,brands,serving_size,serving_quantity,nutriments";
+const barcodeOf = q => { const d = q.replace(/\D/g, ""); return /^[\d\s-]+$/.test(q) && d.length >= 8 && d.length <= 14 ? d : null; };
+async function onlineSearch(kind, q) {
+  if (kind === "usda") {
+    const d = await getJSON(`/fdc/v1/foods/search?query=${encodeURIComponent(q)}&dataType=${encodeURIComponent("Foundation,SR Legacy")}&pageSize=20`);
+    if (d.error) throw new Error(d.error.code === "OVER_RATE_LIMIT" ? "Food search is busy right now. Try again in a minute." : "Whole-food search isn't available right now.");
+    return (d.foods || []).map(parseUsda).filter(Boolean);
+  }
+  if (kind === "barcode") {
+    const d = await getJSON(`https://world.openfoodfacts.org/api/v2/product/${q}.json?fields=${OFF_FIELDS}`);
+    const f = d.status === 1 && d.product ? parseOff({ code: q, ...d.product }) : null; return f ? [f] : [];
+  }
+  const d = await getJSON(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=20&fields=${OFF_FIELDS}`);
+  return (d.hits || []).map(parseOff).filter(Boolean);
+}
+
+/* ---------------- actions ---------------- */
+const scale = (n, g) => Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v * g / 100]));
+function logFood(food, grams, label, meal, k = ui.date) {
+  const e = { id: uid(), meal, foodId: food.id, name: food.name, grams, label, n: scale(food.n, grams) };
+  day(k).entries.push(e);
+  if (food.src) { S.saved = S.saved || {}; S.saved[food.id] = food; const ks = Object.keys(S.saved); for (const x of ks.slice(0, Math.max(0, ks.length - 80))) delete S.saved[x]; }
+  S.recents = [food.id, ...S.recents.filter(x => x !== food.id)].slice(0, 8);
+  save(k, "settings"); return e;
+}
+function removeEntry(k, id) { const d = day(k), i = d.entries.findIndex(e => e.id === id); if (i < 0) return null; const [e] = d.entries.splice(i, 1); save(k); return [e, i]; }
+function checkGrowth() {
+  const k = todayKey(); if (ui.date !== k) return;
+  const st = stageFor(scoreDay(k).score), peak = S.peaks[k] || 0;
+  if (st > peak) { S.peaks = { [k]: st }; save("settings");
+    if (st >= 1) { celebrate(); toast(`Your tree grew into a ${D.stages[st][1].toLowerCase()}!`); return true; } }
+  return false;
+}
+
+/* ---------------- rendering ---------------- */
+const TABS = [["today", "Today", "sun", "--tint-today"], ["foods", "Foods", "fork", "--tint-foods"], ["stack", "Stack", "pill", "--tint-stack"],
+              ["progress", "Progress", "tree", "--tint-progress"], ["profile", "Profile", "person", "--tint-profile"]];
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([k, l, ic]) => `<button data-tab="${k}" ${ui.tab === k ? 'aria-current="page"' : ""}><span class="ic">${svg(ic)}</span>${l}</button>`).join("");
+}
+function render() {
+  if (!D) return;
+  renderTabs();
+  const app = $("#app"); const tab = TABS.find(t => t[0] === ui.tab);
+  app.style.setProperty("--tint", ui.tab === "today" ? (festive() ? "var(--tint-xmas)" : "var(--tint-today)") : `var(${tab[3]})`);
+  const html = { today: viewToday, foods: viewFoods, stack: viewStack, progress: viewProgress, profile: viewProfile }[ui.tab]();
+  app.innerHTML = `<main class="screen">${html}</main>`;
+  const fab = $("#fab");
+  fab.hidden = ui.tab !== "today";
+  fab.innerHTML = `${svg("plus")}Log ${currentMeal()}`;
+  afterRender();
+}
+function bar(frac, color, extra = 0, marker = null) {
+  const f = clamp01(frac), t = clamp01(f + extra);
+  return `<div class="bar" style="--c:${color}">${t - f > .001 ? `<i class="extra" style="width:${t * 100}%"></i>` : ""}<i style="width:${f * 100}%"></i>${marker != null ? `<b style="left:${clamp01(marker) * 100}%" title="Where you'd expect to be by now"></b>` : ""}</div>`;
+}
+function greeting() { const h = new Date().getHours(); return h >= 4 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : h >= 17 ? "Good evening" : "Up late"; }
+function prettyDate(k) { const t = todayKey(); return k === t ? "Today" : k === shiftKey(t, -1) ? "Yesterday" : dateOf(k).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }); }
+
+function viewToday() {
+  const k = ui.date, isToday = k === todayKey(), t = targets(k), { tot, food, supps, water } = totals(k);
+  const kcal = tot.kcal || 0, left = t.kcal - kcal, frac = clamp01(kcal / t.kcal), C = 2 * Math.PI * 67;
+  const rows = pace(k), map = rows ? Object.fromEntries(rows.map(r => [r.key, r])) : {};
+  const order = t.tr.carbFirst ? ["carbs", "protein", "fat"] : ["protein", "carbs", "fat"];
+  const ex = !hasLog(k) && EX()[k];
+  const hol = isToday ? holidayGreeting() : "";
+  let coachHtml = "";
+  if (isToday) {
+    if (rows) { const [on, text] = coach(rows, kcal > 0); coachHtml = `<div class="note" style="--c:${on ? "var(--accent)" : "var(--protein)"}">${svg(on ? "check" : "timer")}<span>${esc(text)}</span></div>`; }
+    else if (nowMin() < toMin(SCHED.breakfast) + 30) coachHtml = `<div class="note">${svg("sun")}<span>Pace check starts after breakfast (${SCHED.breakfast}).</span></div>`;
+  }
+  return `
+  <div class="top">
+    <div class="grow">
+      <div class="eyebrow">${esc(dateOf(k).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))}</div>
+      <h1>${isToday ? greeting() : esc(prettyDate(k))}</h1>
+      ${isToday ? "" : `<button class="btn ghost" data-act="today" style="padding-left:0">Back to today</button>`}
+    </div>
+    <button class="icon-btn" data-act="prev" aria-label="Previous day">${svg("left")}</button>
+    <button class="icon-btn" data-act="next" aria-label="Next day" ${isToday ? "disabled" : ""}>${svg("right")}</button>
+  </div>
+  ${isToday && festive() ? xmasBanner() : ""}
+  ${hol ? `<div class="note" style="--c:#c0392b">${svg("star")}<span>${esc(hol)}</span></div>` : ""}
+  <div class="seg" role="group" aria-label="Day type">
+    <button data-act="daytype" data-v="training" aria-pressed="${t.dayType === "training"}">Training day</button>
+    <button data-act="daytype" data-v="rest" aria-pressed="${t.dayType === "rest"}">Rest day</button>
+  </div>
+  ${ex ? `<div class="note example">${svg("info")}<span>This is an example day from the sample history. Log something and it becomes your own. You can turn examples off in Profile.</span></div>` : ""}
+  <section class="card">
+    <div class="summary">
+      <div class="ring"><svg viewBox="0 0 148 148"><circle class="track" cx="74" cy="74" r="67"/>
+        <circle class="val" cx="74" cy="74" r="67" stroke="${kcal > t.kcal * 1.05 ? "url(#ringOver)" : "url(#ringGrad)"}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - (ex ? clamp01(ex.kcal / t.kcal) : frac))}"/></svg>
+        <div class="center"><div class="big num">${kcalFmt(Math.abs(ex ? t.kcal - ex.kcal : left))}</div><div class="small muted">${(ex ? t.kcal - ex.kcal : left) >= 0 ? "kcal left" : "kcal over"}</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div><div class="small muted label">Eaten</div><div class="num" style="font-size:22px;font-weight:800">${kcalFmt(ex ? ex.kcal : kcal)}</div></div>
+        <div><div class="small muted label">Target</div><div class="num" style="font-size:22px;font-weight:800">${kcalFmt(t.kcal)}</div></div>
+        <div class="small muted">${t.dayType === "training" ? "Training day · more carbs" : "Rest day · lighter carbs"}</div>
+      </div>
+    </div>
+    <div class="macros">${order.map(m => { const v = ex ? ex[m] : (tot[m] || 0), tg = t[m], r = map[m];
+      return `<div class="macro"><div class="row small label" style="gap:6px"><span style="width:9px;height:9px;border-radius:9px;background:var(--${m})"></span>${m[0].toUpperCase() + m.slice(1)}</div>
+      <div class="num"><span class="v">${fmt(v)}</span><span class="small muted"> / ${tg} g</span></div>
+      ${bar(v / tg, `var(--${m})`, 0, r && r.status !== "early" ? r.share : null)}
+      <div class="small muted">${v > tg * 1.1 ? `${fmt(v - tg)} g over` : `${fmt(Math.max(0, tg - v))} g left`}</div></div>`; }).join("")}</div>
+    ${coachHtml}
+    <button class="chip" data-act="why" style="border:0;align-self:flex-start;--c:var(--carbs)">${svg("bolt", 'width="14" height="14"')}${esc(t.tr.name.split(" (")[0])} · ${esc(t.tr.emphasis.toLowerCase())}</button>
+  </section>
+  ${treeCard(k)}
+  ${mealsCard(k, ex)}
+  ${waterCard(k, t, water)}
+  ${suppCard(k)}
+  ${vitaminsCard(k, t, tot, food, supps)}`;
+}
+function treeCard(k) {
+  const isToday = k === todayKey(), ex = !hasLog(k) && EX()[k];
+  if (!isToday && !hasLog(k) && !ex) return "";
+  const sd = ex && !isToday ? { score: ex.score } : scoreDay(k), score = sd.score, st = stageFor(score), next = D.stages[st + 1];
+  const h = history();
+  const status = isToday && score < 40 && new Date().getHours() < 11 ? "Just waking up. Breakfast gets it growing." :
+    isToday ? (next ? `${next[0] - score} points to a ${next[1].toLowerCase()}` : D.stages[st][2]) : `Final tree for this day${score >= D.treeDay ? " · a full tree day" : ""}`;
+  let tips = "";
+  if (isToday && hasLog(k)) {
+    const t = targets(k), { tot, water } = totals(k), p = sd.parts, list = [];
+    const add = (key, text) => { const x = p[key]; if (x && x.max - x.pts >= 1) list.push([x.max - x.pts, text]); };
+    if ((tot.protein || 0) < t.protein * .9) add("protein", `Add ${fmt(t.protein * .9 - (tot.protein || 0))} g protein (Greek yogurt, chicken, tofu, whey)`);
+    if (t.carbs > (tot.carbs || 0)) add("carbs", `Add ${fmt(t.carbs - (tot.carbs || 0))} g carbs (oats, rice, fruit, potatoes)`);
+    add("micros", "Fill vitamin gaps: see Vitamins & minerals below");
+    if (water < t.water) add("water", `Drink ${waterFmt(t.water - water)} more water`);
+    tips = list.sort((a, b) => b[0] - a[0]).slice(0, 2).map(([g, txt]) => `<div class="row"><span class="chip">+${Math.round(g)}</span><span class="small grow">${esc(txt)}</span></div>`).join("");
+  }
+  return `<section class="card tree-card">${festive(k) ? garland() : ""}
+    <div class="row" style="align-items:center">
+      <div class="tree-wrap"><img id="treeImg" src="${treeSrc(k, speciesFor(k), st)}" alt="Your ${esc(D.stages[st][1].toLowerCase())}" data-stage="${st}"><canvas class="fx"></canvas></div>
+      <div class="grow" style="display:flex;flex-direction:column;gap:8px">
+        <div class="row between" style="align-items:flex-end"><div><div class="small muted label">${isToday ? "Today's tree" : "This day's tree"}</div>
+          <div style="font-size:20px;font-weight:800">${esc(D.stages[st][1])}</div></div>
+          <div class="num"><span style="font-size:28px;font-weight:800">${score}</span><span class="small muted">/100</span></div></div>
+        <div class="track5">${D.stages.slice(1).map(([lo]) => `<i class="${score >= lo ? "on" : ""}"></i>`).join("")}</div>
+        <div class="small muted">${esc(status)}</div>
+        ${isToday ? `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip" style="--c:var(--fire)">${svg("fire", 'width="14" height="14" style="color:var(--fire)"')}${h.streak ? `${h.streak} days` : "Start a streak"}</span>${h.shields ? `<span class="chip" style="--c:var(--shield)">${svg("shield", 'width="14" height="14" style="color:var(--shield)"')}${h.shields}</span>` : ""}</div>` : ""}
+      </div>
+    </div>${tips}</section>`;
+}
+function glyph(e) { const f = FOOD[e.foodId]; const [ic, c] = GLYPH[f?.cat] || ["food", "#8a948f"]; return `<span class="glyph" style="--c:${c}">${svg(ic)}</span>`; }
+function mealsCard(k, ex) {
+  const d = day(k), total = d.entries.reduce((a, e) => a + e.n.kcal, 0);
+  const sections = MEALS.map(([m, label, ic], i) => {
+    const es = d.entries.filter(e => e.meal === m), kcal = es.reduce((a, e) => a + e.n.kcal, 0);
+    const exes = ex ? ex.entries.filter(e => e.meal === m) : [];
+    const yest = day(shiftKey(k, -1)).entries.filter(e => e.meal === m);
+    const sub = es.length ? `${kcalFmt(kcal)} kcal · ${es.length} item${es.length > 1 ? "s" : ""}` : exes.length ? "Example" : "Nothing yet";
+    return `${i ? '<div class="divider"></div>' : ""}
+    <div class="row"><span class="tile" style="${es.length ? "" : "color:var(--muted);background:var(--soft2)"}">${svg(ic)}</span>
+      <div class="grow"><div style="font-weight:600">${label}</div><div class="small muted">${sub}</div></div>
+      ${!es.length && yest.length ? `<button class="btn ghost" data-act="repeat" data-meal="${m}">${svg("replay", 'width="16" height="16"')}Repeat</button>` : ""}
+      <button class="icon-btn accent" data-act="add" data-meal="${m}" aria-label="Add to ${label.toLowerCase()}">${svg("plus")}</button></div>
+    ${es.map(e => `<button class="entry" data-act="edit" data-id="${e.id}">${glyph(e)}<span class="grow"><span class="ellip" style="display:block;font-weight:600;font-size:14px">${esc(e.name)}</span>
+      <span class="small muted ellip" style="display:block">${esc(e.label)} · P ${Math.round(e.n.protein || 0)} · C ${Math.round(e.n.carbs || 0)} · F ${Math.round(e.n.fat || 0)}</span></span>
+      <span class="num" style="font-weight:800">${kcalFmt(e.n.kcal)}</span>${svg("right", 'width="18" height="18" style="color:var(--muted)"')}</button>`).join("")}
+    ${!es.length ? exes.map(e => `<div class="entry" style="opacity:.7"><span class="glyph" style="--c:#7b61ff">${svg("notes")}</span><span class="grow"><span class="ellip" style="display:block;font-size:14px">${esc(e.name)}</span><span class="small muted">${esc(e.amount)}</span></span><span class="num">${kcalFmt(e.kcal)}</span></div>`).join("") : ""}`;
+  }).join("");
+  return `<section class="card"><div class="head"><span class="tile">${svg("fork")}</span><h2 class="grow">Meals</h2><span class="small muted num">${kcalFmt(total)} kcal</span></div>${sections}</section>`;
+}
+function waterCard(k, t, water) {
+  const pct = water / t.water;
+  return `<section class="card"><div class="head"><span class="tile" style="color:var(--water);background:color-mix(in srgb,var(--water) 14%,transparent)">${svg("drop")}</span><h2 class="grow">Water</h2>
+    <button class="icon-btn" data-act="waterwhy" aria-label="Why this much water?">${svg("info")}</button></div>
+    <div class="glass"><div class="level" style="height:${clamp01(pct) * 100}%"></div><div class="pill"><div style="font-size:24px;font-weight:800" class="num">${waterFmt(water)}</div><div class="small muted">of ${waterFmt(t.water)} · ${Math.round(pct * 100)}%</div></div></div>
+    <div class="three">${[250, 500, 750].map(ml => `<button class="btn tonal" style="justify-content:center" data-act="water" data-ml="${ml}">+${ml}</button>`).join("")}</div>
+    <div class="small muted">${waterFmt(t.waterBase)}${t.waterTraining ? ` + ${waterFmt(t.waterTraining)} training day` : ""}${t.creatineMl ? ` + ${waterFmt(t.creatineMl)} creatine` : ""}</div></section>`;
+}
+function suppCard(k) {
+  const isToday = k === todayKey(), now = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+  const doses = S.stack.filter(s => s.active).flatMap(s => s.times.map(t => [s, t])).sort((a, b) => a[1].localeCompare(b[1]));
+  if (!doses.length) return `<section class="card"><div class="head"><span class="tile">${svg("pill")}</span><h2 class="grow">Supplements</h2></div>
+    <p class="muted small" style="margin:0">Add what you take and it counts toward your vitamins and minerals, with a nudge when a dose is due.</p>
+    <button class="btn tonal" data-tab="stack" style="align-self:flex-start">${svg("plus")}Add your stack</button></section>`;
+  const taken = day(k).doses, done = doses.filter(([s, t]) => taken[`${s.id}|${t}`]).length;
+  const due = doses.filter(([s, t]) => isToday && !taken[`${s.id}|${t}`] && t <= now);
+  return `<section class="card"><div class="head"><span class="tile">${svg("pill")}</span><h2 class="grow">Supplements</h2>
+    ${due.length >= 2 ? `<button class="btn ghost" data-act="takeall">${svg("check", 'width="16" height="16"')}Take all ${due.length} due</button>` : `<span class="small muted">${done} of ${doses.length} taken</span>`}</div>
+    ${bar(done / doses.length, "var(--accent)")}
+    <div>${doses.map(([s, t]) => { const on = !!taken[`${s.id}|${t}`], isDue = isToday && !on && t <= now;
+      return `<button class="dose" data-act="dose" data-key="${s.id}|${t}"><span class="check ${on ? "on" : ""}">${on ? svg("check") : ""}</span>
+        <span class="grow"><span class="ellip" style="display:block;font-weight:600;${on ? "color:var(--muted)" : ""}">${esc(s.name)}</span><span class="small muted">${t} · ${esc(s.dose)}${s.food ? " · with food" : ""}</span></span>
+        ${isDue ? `<span class="chip due">Due</span>` : on ? `<span class="small muted">Taken</span>` : ""}</button>`; }).join("")}</div></section>`;
+}
+function microRow(m, t, tot, food, supps) {
+  const tg = t.micros[m.key], total = tot[m.key] || 0, [pct, st] = microStatus(m, tg, total, supps[m.key] || 0);
+  const fp = tg[0] ? clamp01((food[m.key] || 0) / tg[0]) : 0, sp = Math.max(0, Math.min(pct, 1) - fp);
+  const color = st === "met" || st === "ok-limit" ? "var(--accent-soft)" : st === "over" ? "var(--warn)" : "var(--protein)";
+  return `<div style="display:flex;flex-direction:column;gap:5px"><div class="row"><span class="label grow">${esc(m.label)}</span>
+    <span class="small muted num">${fmt(total)} of ${fmt(tg[0])} ${m.unit}${m.limit ? " max" : ` · ${Math.round(pct * 100)}%`}</span>
+    ${st === "met" ? svg("check", 'width="16" height="16" style="color:var(--accent)"') : st === "over" ? svg("info", 'width="16" height="16" style="color:var(--warn)"') : ""}</div>
+    ${bar(fp, color, sp)}${st === "over" && !m.limit ? `<div class="small" style="color:var(--warn)">Above the ${fmt(tg[1])} ${m.unit} safe max</div>` : ""}</div>`;
+}
+function vitaminsCard(k, t, tot, food, supps) {
+  const rows = D.micros.map(m => [m, microStatus(m, t.micros[m.key], tot[m.key] || 0, supps[m.key] || 0)]);
+  if (!D.micros.some(m => tot[m.key])) return `<section class="card"><div class="head"><span class="tile">${svg("spa")}</span><h2 class="grow">Vitamins &amp; minerals</h2></div>
+    <p class="muted small" style="margin:0">Log food or tick off a supplement and your vitamins and minerals show up here, with foods to fill any gaps.</p></section>`;
+  const scored = rows.filter(([m]) => !m.limit), covered = scored.filter(([, [p]]) => p >= 1).length;
+  const over = rows.filter(([, [, s]]) => s === "over"), low = scored.filter(([, [p]]) => p < 1).sort((a, b) => a[1][0] - b[1][0]).slice(0, 3);
+  const tryFoods = key => { const best = D.foods.map(f => [f, (f.n[key] || 0) * f.sv[0][1] / 100]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return [...new Set(best.map(([f]) => f.name.split(",")[0].toLowerCase()))].join(", "); };
+  return `<section class="card"><div class="head"><span class="tile">${svg("spa")}</span><h2 class="grow">Vitamins &amp; minerals</h2><span class="small muted">${covered} of ${scored.length} covered</span></div>
+    ${[...over, ...low].map(([m]) => microRow(m, t, tot, food, supps) + (low.find(([x]) => x === m) ? `<div class="small muted">Try: ${esc(tryFoods(m.key))}</div>` : "")).join("") ||
+      `<div class="note">${svg("check")}<span>Every vitamin and mineral is covered today.</span></div>`}
+    <button class="btn ghost" data-act="allmicros" style="align-self:flex-start;padding-left:0">See all ${rows.length}</button></section>`;
+}
+
+function viewFoods() {
+  const q = (ui.foodQuery || "").toLowerCase(), cat = ui.foodCat || "All";
+  const cats = ["All", ...new Set(D.foods.map(f => f.cat))];
+  const list = D.foods.filter(f => (cat === "All" || f.cat === cat) && (!q || f.name.toLowerCase().includes(q)));
+  return `<h1>Foods</h1>
+  <input type="search" id="foodSearch" placeholder="Search ${D.foods.length} foods" value="${esc(ui.foodQuery || "")}" aria-label="Search foods">
+  <div class="row" style="flex-wrap:wrap;gap:6px">${cats.map(c => `<button class="chip" style="border:0;${c === cat ? "--c:var(--accent)" : "--c:var(--muted)"}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <section class="card" style="padding:8px">${list.map(f => { const sv = f.sv[0], n = scale(f.n, sv[1]); const [ic, c] = GLYPH[f.cat] || ["food", "#888"];
+    return `<button class="list-btn" data-act="food" data-id="${f.id}"><span class="glyph" style="--c:${c}">${svg(ic)}</span><span class="grow"><span style="display:block;font-weight:600;font-size:14px">${esc(f.name)}</span>
+      <span class="small muted">${esc(sv[0])} · ${kcalFmt(n.kcal)} kcal · P ${Math.round(n.protein || 0)} · C ${Math.round(n.carbs || 0)} · F ${Math.round(n.fat || 0)}</span></span>${svg("plus", 'width="20" height="20" style="color:var(--accent)"')}</button>`; }).join("") || `<p class="muted small" style="padding:12px">Nothing matches “${esc(q)}”.</p>`}</section>`;
+}
+function viewStack() {
+  const owned = new Set(S.stack.map(s => s.tid));
+  const clashes = []; const byTime = {};
+  S.stack.filter(s => s.active).forEach(s => s.times.forEach(t => (byTime[t] = byTime[t] || []).push(s)));
+  for (const [t, items] of Object.entries(byTime)) { const iron = items.find(s => (s.n.iron || 0) >= 5);
+    if (iron) items.filter(s => s !== iron && ((s.n.calcium || 0) >= 200 || (s.n.zinc || 0) >= 8)).forEach(b => clashes.push([t, iron, b])); }
+  return `<div class="row"><h1 class="grow">Your stack</h1></div>
+  <p class="muted" style="margin:0">${S.stack.length ? `${S.stack.filter(s => s.active).length} active. Tick them off on Today.` : "Add what you take. It counts toward your vitamins and minerals, and gets checked for timing clashes."}</p>
+  ${clashes.length ? `<section class="card"><div class="head"><span class="tile" style="color:var(--warn);background:var(--warn-tint)">${svg("info")}</span><h2>Worth a look</h2></div>
+    ${clashes.map(([t, a, b]) => `<div class="note" style="--c:var(--warn)">${svg("info")}<span class="grow">${esc(a.name)} and ${esc(b.name)} are both at ${t}. ${(b.n.calcium || 0) >= 200 ? "Calcium" : "Zinc"} blocks iron absorption.<br>
+      <button class="btn ghost" style="padding:6px 0" data-act="move" data-id="${b.id}" data-t="${t}">Move ${esc(b.name.split(" ")[0])} to ${(() => { const m = toMin(t) + 180; return m <= 21 * 60 + 30 ? `${pad(Math.floor(m / 60))}:${pad(m % 60)}` : `${pad(Math.floor((toMin(t) - 180) / 60))}:${pad((toMin(t) - 180) % 60)}`; })()}</button></span></div>`).join("")}</section>` : ""}
+  ${S.stack.length ? `<section class="card" style="padding:8px">${S.stack.map(s => `<div class="row" style="padding:8px 6px"><span class="grow"><span style="display:block;font-weight:600">${esc(s.name)}${s.active ? "" : ' <span class="chip" style="--c:var(--muted)">Paused</span>'}</span>
+    <span class="small muted">${esc(s.dose)} · ${s.times.join(", ")}${s.food ? " · with food" : ""}</span></span>
+    <button class="btn ghost" data-act="pause" data-id="${s.id}">${s.active ? "Pause" : "Resume"}</button><button class="icon-btn" data-act="unstack" data-id="${s.id}" aria-label="Remove ${esc(s.name)}">${svg("close")}</button></div>`).join("")}</section>` : ""}
+  <h2>Add a supplement</h2>
+  <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">${D.supps.map(s => `<button class="seed" style="padding:12px;text-align:left;font-size:13px" data-act="stack" data-tid="${s.tid}" ${owned.has(s.tid) ? "disabled" : ""}>
+    <span style="display:block;font-weight:600">${esc(s.name)}</span><span class="small muted" style="font-weight:400">${owned.has(s.tid) ? "In your stack" : esc(s.dose)}</span></button>`).join("")}</div>`;
+}
+function viewProgress() {
+  const h = history(), lv = levelInfo(h.points), today = todayKey();
+  const next = Object.entries(D.species).filter(([, s]) => s.level > lv.level).sort((a, b) => a[1].level - b[1].level)[0];
+  const t0 = dateOf(today), mondayOffset = (t0.getDay() + 6) % 7, start = shiftKey(today, -(mondayOffset + 7 * 5));
+  const cells = []; for (let i = 0; i < 42; i++) { const k = shiftKey(start, i); cells.push(k); }
+  const rewards = D.rewards.map(r => { const have = r.kind === "tree_days" ? h.treeDays : r.kind === "best_streak" ? h.best : lv.level; return [r, have >= r.need, have]; });
+  const nr = rewards.filter(x => !x[1]).sort((a, b) => (a[0].need - a[2]) / a[0].need - (b[0].need - b[2]) / b[0].need)[0];
+  const trend = [...Array(ui.trend)].map((_, i) => { const k = shiftKey(today, i - ui.trend + 1); const ex = EX()[k];
+    const own = hasLog(k); return { k, kcal: own ? (totals(k).tot.kcal || 0) : ex ? ex.kcal : 0, target: targets(k).kcal }; });
+  const maxV = Math.max(...trend.map(x => Math.max(x.kcal, x.target)), 1) * 1.1, W = 340, H = 140, bw = W / trend.length;
+  const logged = trend.filter(x => x.kcal > 0 && x.k !== today), avg = logged.length ? logged.reduce((a, x) => a + x.kcal, 0) / logged.length : 0;
+  return `<h1>Progress</h1>
+  <section class="card"><div class="head"><span class="tile">${svg("tree")}</span><h2 class="grow">Your forest</h2><span class="small muted">${festive() ? "dressed for Christmas" : "winter"}</span></div>
+    <div class="forest" id="forest"><canvas id="forestView" role="img" aria-label="Your forest valley${festive() ? ", decorated for Christmas" : " in winter"}. Drag to look around."></canvas><canvas class="fx"></canvas>${festive() ? garland() : ""}
+      <button class="btn tonal fly" data-act="fly">${svg("plane", 'width="18" height="18"')}Fly around</button></div>
+    <div class="small muted">Drag to look around. Rendered from the example history; your own days appear in the calendar below.</div></section>
+  <section class="card"><div class="row" style="gap:16px"><div style="width:72px;height:72px;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 30% 30%,#6fcf8f,#1f7a4d);flex:none">
+      <span class="small">Level</span><b style="font-size:28px">${lv.level}</b></div>
+    <div class="grow" style="display:flex;flex-direction:column;gap:6px"><b>${lv.next ? `${kcalFmt(lv.toNext)} points to level ${lv.level + 1}` : "Top level reached"}</b>${bar(lv.progress, "var(--accent)")}
+      <span class="small muted">${next ? `Unlocks the ${esc(next[1].name.toLowerCase())} at level ${next[1].level}` : "Every species unlocked"}</span></div></div>
+    <div class="grid3"><div class="stat"><span class="small muted">Streak</span><b>${h.streak}</b><span class="small muted">days in a row</span></div>
+      <div class="stat"><span class="small muted">Full trees</span><b>${h.treeDays}</b><span class="small muted">best streak ${h.best}</span></div>
+      <div class="stat"><span class="small muted">Shields</span><b>${h.shields}</b><span class="small muted">of 2</span></div></div></section>
+  <section class="card"><div class="head"><span class="tile">${svg("star")}</span><h2 class="grow">Your valley</h2><span class="small muted">${rewards.filter(r => r[1]).length} of ${rewards.length} unlocked</span></div>
+    ${nr ? `<div class="small muted">Next: ${esc(nr[0].name.toLowerCase())}, ${esc(nr[0].blurb[0].toLowerCase() + nr[0].blurb.slice(1))}.</div>${bar(nr[2] / nr[0].need, "var(--accent)")}` : ""}
+    <div class="grid3">${rewards.map(([r, ok]) => `<div class="reward ${ok ? "on" : ""}" title="${esc(r.blurb)}">${svg(ok ? "star" : "lock")}${esc(r.name)}</div>`).join("")}</div></section>
+  <section class="card"><div class="head"><span class="tile">${svg("notes")}</span><h2 class="grow">Calendar</h2></div>
+    <div class="cal">${["M", "T", "W", "T", "F", "S", "S"].map(d => `<div class="dow">${d}</div>`).join("")}
+      ${cells.map(k => { const s = h.scores[k], fut = k > today, mark = h.marks[k];
+        return fut ? `<div></div>` : `<button class="${s == null ? "missed" : ""} ${k === today ? "today" : ""}" data-act="review" data-k="${k}" aria-label="${esc(prettyDate(k))}">${s != null ? `<img src="${treeSrc(k, speciesFor(k), stageFor(s))}" alt="">` : mark === "shielded" ? svg("shield", 'width="16" height="16" style="color:var(--shield);margin-top:10px"') : ""}<span>${dateOf(k).getDate()}</span></button>`; }).join("")}</div>
+    <div class="small muted">Tap a day to look back at what you ate.</div></section>
+  <section class="card"><div class="head"><span class="tile">${svg("fire")}</span><h2 class="grow">Calories</h2>
+    <div class="seg" style="width:150px">${[7, 14].map(n => `<button data-act="trend" data-v="${n}" aria-pressed="${ui.trend === n}">${n} days</button>`).join("")}</div></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Calories eaten against target, last ${ui.trend} days">
+      ${trend.map((x, i) => { const th = x.target / maxV * H, eh = x.kcal / maxV * H, bx = i * bw + bw * .18, w = bw * .64;
+        return `<rect x="${bx}" y="${H - th}" width="${w}" height="${th}" rx="4" fill="var(--accent)" opacity=".14"/><rect x="${bx}" y="${H - eh}" width="${w}" height="${eh}" rx="4" fill="var(--accent)" opacity="${x.k === today ? .45 : 1}"/>
+        ${i % Math.ceil(trend.length / 7) === 0 ? `<text x="${bx + w / 2}" y="${H + 14}" text-anchor="middle">${dateOf(x.k).getDate()}</text>` : ""}`; }).join("")}</svg>
+    <div class="small muted">${logged.length ? `Averaging ${kcalFmt(avg)} kcal on ${logged.length} logged days. Light bars are targets; today is shown faded because it isn't over.` : "Log a few days to see your trend."}</div></section>
+  <section class="card"><div class="head"><span class="tile">${svg("spa")}</span><h2 class="grow">Today's seed</h2></div>
+    <div class="seeds">${Object.entries(D.species).map(([k, s]) => `<button class="seed" data-act="seed" data-v="${k}" aria-pressed="${S.seed === k}" ${s.level > lv.level ? "disabled" : ""}>
+      <img src="trees/${season()}/${k}_4.png" alt="">${esc(s.name)}${s.level > lv.level ? `<br><span class="muted">Level ${s.level}</span>` : ""}</button>`).join("")}</div></section>`;
+}
+function viewProfile() {
+  const p = S.profile, t = targets(todayKey()), tt = D.targets[`${p.sex}|${p.training}|${p.goal}|training`], rt = D.targets[`${p.sex}|${p.training}|${p.goal}|rest`];
+  const opt = (obj, v) => Object.entries(obj).map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(typeof l === "string" ? l : l.name)}</option>`).join("");
+  return `<h1>Profile</h1>
+  <section class="card"><div class="row"><img src="logo.png" alt="" width="44" height="44" style="border-radius:50%;background:radial-gradient(#fff3c4,#d2f1df);padding:4px">
+      <div class="grow"><b>${esc(D.training[p.training].name)}</b><div class="small muted">${esc(D.goals[p.goal])} · ${p.days.length} training days a week</div></div></div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><div class="stat"><span class="small muted">Training day</span><b class="num">${kcalFmt(tt.kcal)}</b><span class="small muted">kcal · ${tt.carbs} g carbs</span></div>
+      <div class="stat"><span class="small muted">Rest day</span><b class="num">${kcalFmt(rt.kcal)}</b><span class="small muted">kcal · ${rt.carbs} g carbs</span></div></div></section>
+  <section class="card"><h2>You and your training</h2>
+    <label class="label" for="pSex">Sex</label><select id="pSex" data-field="sex"><option value="female" ${p.sex === "female" ? "selected" : ""}>Female</option><option value="male" ${p.sex === "male" ? "selected" : ""}>Male</option></select>
+    <label class="label" for="pTraining">What you train for</label><select id="pTraining" data-field="training">${opt(D.training, p.training)}</select>
+    <div class="small muted">${esc(D.training[p.training].examples)}.</div>
+    <label class="label" for="pGoal">Goal</label><select id="pGoal" data-field="goal">${opt(D.goals, p.goal)}</select>
+    <span class="label">Usual training days</span>
+    <div class="daychips">${["S", "M", "T", "W", "T", "F", "S"].map((l, i) => `<button data-act="tday" data-v="${i}" aria-pressed="${p.days.includes(i)}" aria-label="${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i]}">${l}</button>`).join("")}</div>
+    <div class="small muted">Targets use an example body (32, ${p.sex === "male" ? "180 cm, 84.7 kg" : "167 cm, 66 kg"}, 6–10 hours of training a week). The phone app uses your own measurements.</div></section>
+  <section class="card"><h2>Appearance</h2>
+    <div class="seg" role="group" aria-label="Theme">${["system", "light", "dark"].map(m => `<button data-act="theme" data-v="${m}" aria-pressed="${S.theme === m}">${m === "system" ? "Auto" : m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div>
+    <div class="row"><div class="grow"><b style="font-weight:600">Animated effects</b><div class="small muted">Snow, leaves, spring flowers and the summer sun over your tree and forest.</div></div>
+      <button class="switch" role="switch" aria-checked="${S.effects}" data-act="effects" aria-label="Animated effects"></button></div>
+    <label class="label" for="pPreview">Preview a season or holiday</label>
+    <select id="pPreview" data-field="preview">${[["", "Match today's date"], ["spring", "Spring"], ["summer", "Summer"], ["autumn", "Autumn"], ["winter", "Winter"], ["christmas", "Christmas"], ["new_year", "New Year"], ["valentines", "Valentine's Day"], ["easter", "Easter"], ["halloween", "Halloween"]].map(([v, l]) => `<option value="${v}" ${S.preview === v ? "selected" : ""}>${l}</option>`).join("")}</select></section>
+  <section class="card"><h2>Your data</h2>
+    <div class="small muted">${STANDALONE ? "Saved on this device only. Use a backup to move it to a new phone." : store.mode === "account" ? "Saved privately to your Claude account. Only you can see it." : store.mode === "browser" ? "Saved in this browser only." : "Not saved yet. Your changes stay while this page is open."}</div>
+    ${STANDALONE ? `<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn tonal" data-act="backup">Save a backup</button><button class="btn tonal" data-act="restore">Restore a backup</button><input type="file" id="restoreFile" accept="application/json,.json" hidden></div>
+      ${!navigator.standalone && /iphone|ipad/i.test(navigator.userAgent) ? `<div class="note">${svg("info")}<span>To install Sapling: tap the Share button in Safari, then <b>Add to Home Screen</b>.</span></div>` : ""}` : ""}
+    <div class="row"><div class="grow"><b style="font-weight:600">Example history</b><div class="small muted">Five weeks of sample days so the garden has something to show.</div></div>
+      <button class="switch" role="switch" aria-checked="${S.examples}" data-act="examples" aria-label="Example history"></button></div>
+    ${ui.confirmReset ? `<div class="note" style="--c:var(--danger)">${svg("info")}<span class="grow">This deletes your food log, water, supplements and settings. It can't be undone.<br>
+      <button class="btn" style="background:var(--danger);margin-top:8px" data-act="reset">Erase everything</button> <button class="btn ghost" data-act="cancelreset">Keep my data</button></span></div>`
+      : `<button class="btn outline" style="align-self:flex-start;color:var(--danger)" data-act="askreset">Erase my data</button>`}</section>
+  <p class="small muted" style="text-align:center;margin:0">Sapling · Fuel your training. Cover every nutrient. Grow a forest.<br>Not medical advice.</p>`;
+}
+
+/* ---------------- sheets + toast ---------------- */
+function sheet(html) { closeSheet(); const s = document.createElement("div"); s.className = "scrim"; s.id = "scrim";
+  s.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  s.addEventListener("click", e => { if (e.target === s) closeSheet(); }); document.body.appendChild(s); return s.querySelector(".sheet"); }
+function closeSheet() { $("#scrim")?.remove(); }
+let toastTimer;
+function toast(msg, undo) { $(".toast")?.remove(); clearTimeout(toastTimer); const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span class="grow"></span>${undo ? "<button>Undo</button>" : ""}`; t.firstChild.textContent = msg;
+  if (undo) t.querySelector("button").onclick = () => { undo(); t.remove(); render(); };
+  document.body.appendChild(t); toastTimer = setTimeout(() => t.remove(), undo ? 5000 : 2600); }
+const sheetHead = (title, back) => `<div class="row">${back ? `<button class="icon-btn" data-sheet="back" aria-label="Back">${svg("left")}</button>` : ""}<h2 class="grow" style="font-size:19px;font-weight:800">${esc(title)}</h2><button class="icon-btn" data-sheet="close" aria-label="Close">${svg("close")}</button></div>`;
+
+function openAdd(meal) {
+  const label = MEALS.find(m => m[0] === meal)[1];
+  const el = sheet(`${sheetHead(`Add to ${label}${ui.date !== todayKey() ? " · " + prettyDate(ui.date) : ""}`)}
+    <input type="search" id="addSearch" placeholder="Search foods" aria-label="Search foods">
+    <div class="row"><button class="btn tonal" data-sheet="describe">${svg("notes", 'width="18" height="18"')}Describe it</button></div>
+    <div id="addList" style="display:flex;flex-direction:column;gap:2px"></div>
+    <div id="addOnline"></div>`);
+  const list = el.querySelector("#addList"), onl = el.querySelector("#addOnline");
+  let curQ = "";
+  const onlineBar = q => { if (!STANDALONE || q.length < 2) { onl.innerHTML = ""; return; }
+    const code = barcodeOf(q);
+    onl.innerHTML = `<div class="label" style="margin-top:10px">Can't find it?</div><div class="row" style="flex-wrap:wrap;gap:8px">${code
+      ? `<button class="btn tonal" data-online="barcode">Look up barcode ${esc(code)}</button>`
+      : `<button class="btn tonal" data-online="usda">Whole foods (USDA)</button><button class="btn tonal" data-online="off">Packaged products</button>`}</div><div id="onlineOut" aria-live="polite"></div>`; };
+  const row = (f, last) => { const sv = f.sv[0], g = last ? last[0] : sv[1], lab = last ? last[1] : sv[0]; const [ic, c] = GLYPH[f.cat] || ["food", "#888"];
+    return `<div class="row"><button class="list-btn grow" data-pick="${f.id}"><span class="glyph" style="--c:${c}">${svg(ic)}</span><span class="grow"><span style="display:block;font-size:14px;font-weight:600">${esc(f.name)}</span><span class="small muted">${esc(lab)} · ${kcalFmt(f.n.kcal * g / 100)} kcal</span></span></button>
+      ${last ? `<button class="icon-btn accent" data-quick="${f.id}" aria-label="Log ${esc(lab)} of ${esc(f.name)} now">${svg("plus")}</button>` : ""}</div>`; };
+  const lastAmount = id => { for (const k of Object.keys(DAYS).sort().reverse()) { const e = [...day(k).entries].reverse().find(x => x.foodId === id); if (e) return [e.grams, e.label]; } return null; };
+  const fill = q => { q = q.toLowerCase().trim(); curQ = q; onlineBar(q);
+    if (!q) { const rec = S.recents.map(id => FOOD[id]).filter(Boolean);
+      list.innerHTML = (rec.length ? `<div class="label">Recent <span class="small muted" style="font-weight:400">· tap + to log the same amount again</span></div>${rec.map(f => row(f, lastAmount(f.id))).join("")}` : "")
+        + `<div class="label" style="margin-top:6px">Common foods</div>${D.foods.map(f => row(f)).join("")}`; }
+    else { const hits = D.foods.filter(f => q.split(/\s+/).every(t => f.name.toLowerCase().includes(t) || f.cat.toLowerCase().includes(t)));
+      list.innerHTML = hits.map(f => row(f)).join("") || `<p class="small muted">Nothing matches “${esc(q)}”. Try Describe it, or fewer words.</p>`; } };
+  fill("");
+  el.querySelector("#addSearch").addEventListener("input", e => fill(e.target.value));
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-pick],[data-quick],[data-sheet],[data-online]"); if (!b) return;
+    if (b.dataset.sheet === "close") return closeSheet();
+    if (b.dataset.sheet === "describe") return openDescribe(meal);
+    if (b.dataset.online) { const out = el.querySelector("#onlineOut"), kind = b.dataset.online, q = curQ;
+      out.innerHTML = `<p class="small muted">Searching…</p>`;
+      onlineSearch(kind, kind === "barcode" ? barcodeOf(q) : q).then(hits => {
+        if (!out.isConnected) return;
+        hits.forEach(f => { FOOD[f.id] = f; });
+        out.innerHTML = hits.length ? hits.map(f => row(f)).join("") : `<p class="small muted">Nothing found for “${esc(q)}”. Try fewer words, or Describe it.</p>`;
+      }).catch(err => { if (out.isConnected) out.innerHTML = `<p class="small muted">${esc(err.name === "AbortError" ? "That took too long. Check your connection and try again." : /busy|isn't available/.test(err.message) ? err.message : "Couldn't reach the food database. Check your connection and try again.")}</p>`; });
+      return; }
+    if (b.dataset.quick) { const f = FOOD[b.dataset.quick], last = lastAmount(f.id); const en = logFood(f, last[0], last[1], meal); closeSheet(); afterLog(`Added ${f.name} to ${label.toLowerCase()}`, en); return; }
+    if (b.dataset.pick) openAmount(FOOD[b.dataset.pick], meal);
+  });
+}
+function afterLog(msg, entry) { const k = ui.date; const grew = checkGrowth(); render(); if (!grew) toast(msg, () => removeEntry(k, entry.id)); }
+function openAmount(f, meal, edit) {
+  const label = MEALS.find(m => m[0] === meal)[1];
+  let q = 1, u = "0";
+  if (edit) { const i = f.sv.findIndex(s => edit.label.includes(s[0])); if (i >= 0) { q = edit.grams / f.sv[i][1]; u = String(i); } else { q = edit.grams; u = "g"; } }
+  const t = targets(ui.date);
+  const el = sheet(`${sheetHead(f.name, !edit)}
+    <div class="row"><input type="number" id="amt" min="0" step="0.25" value="${Math.round(q * 100) / 100}" style="width:110px" aria-label="Amount">
+      <select id="unit" aria-label="Unit">${f.sv.map((s, i) => `<option value="${i}" ${String(i) === u ? "selected" : ""}>${esc(s[0])}</option>`).join("")}<option value="g" ${u === "g" ? "selected" : ""}>grams</option></select></div>
+    <div class="row" style="gap:6px">${[["½", .5], ["1", 1], ["1½", 1.5], ["2", 2]].map(([l, v]) => `<button class="btn outline" style="padding:8px 14px" data-q="${v}">${l}</button>`).join("")}</div>
+    <div id="prev"></div>
+    ${edit ? `<label class="label" for="mealSel">Meal</label><select id="mealSel">${MEALS.map(([m, l]) => `<option value="${m}" ${m === meal ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <div class="row"><button class="btn wide grow" data-sheet="ok">${svg("check", 'width="18" height="18"')}Save changes</button><button class="btn outline" data-sheet="del" style="color:var(--danger)">Delete</button></div>`
+      : `<button class="btn wide" data-sheet="ok">${svg("check", 'width="18" height="18"')}Add to ${label.toLowerCase()}</button>`}`);
+  const amt = el.querySelector("#amt"), unit = el.querySelector("#unit"), prev = el.querySelector("#prev");
+  const grams = () => { const v = parseFloat(amt.value) || 0; return unit.value === "g" ? v : v * f.sv[+unit.value][1]; };
+  const lab = () => { const v = parseFloat(amt.value) || 0; return unit.value === "g" ? `${fmt(v)} g` : (v === 1 ? "" : `${fmt(v)} × `) + f.sv[+unit.value][0]; };
+  const upd = () => { const n = scale(f.n, grams());
+    const good = D.micros.filter(m => !m.limit).map(m => [m, (n[m.key] || 0) / t.micros[m.key][0]]).filter(x => x[1] >= .1).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    prev.innerHTML = `<div class="grid3" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[["kcal", "kcal"], ["protein", "protein"], ["carbs", "carbs"], ["fat", "fat"]].map(([k, l]) => `<div class="stat" style="text-align:center;padding:10px 4px"><b class="num">${fmt(n[k] || 0)}</b><span class="small muted">${l}</span></div>`).join("")}</div>
+      ${good.length ? `<div class="row" style="flex-wrap:wrap;gap:6px"><span class="small muted">Good source of:</span>${good.map(([m, p]) => `<span class="chip">${esc(m.label)} ${Math.round(p * 100)}%</span>`).join("")}</div>` : ""}`; };
+  amt.addEventListener("input", upd); unit.addEventListener("change", upd); upd();
+  el.addEventListener("click", e => { const b = e.target.closest("[data-q],[data-sheet]"); if (!b) return;
+    if (b.dataset.q) { amt.value = b.dataset.q; upd(); return; }
+    if (b.dataset.sheet === "close") return closeSheet();
+    if (b.dataset.sheet === "back") return openAdd(meal);
+    const g = grams();
+    if (b.dataset.sheet === "ok") { if (g <= 0) { amt.focus(); toast("Enter an amount above zero."); return; }
+      if (edit) { Object.assign(edit, { grams: g, label: lab(), n: scale(f.n, g), meal: el.querySelector("#mealSel").value }); save(ui.date); closeSheet(); render(); toast(`Updated ${f.name}`); }
+      else { const en = logFood(f, g, lab(), meal); closeSheet(); afterLog(`Added ${f.name} to ${label.toLowerCase()}`, en); } }
+    if (b.dataset.sheet === "del") { const k = ui.date, r = removeEntry(k, edit.id); closeSheet(); render(); toast(`Removed ${edit.name}`, () => { day(k).entries.splice(r[1], 0, r[0]); save(k); }); }
+  });
+}
+function openDescribe(meal) {
+  const label = MEALS.find(m => m[0] === meal)[1];
+  const el = sheet(`${sheetHead("Describe what you ate", true)}
+    <textarea id="desc" rows="3" placeholder="e.g. 2 eggs, 2 slices of toast and half an avocado" aria-label="Describe what you ate">${esc(ui.described || "")}</textarea>
+    <div class="small muted">Separate foods with commas or “and”. Amounts like 150 g, 2 slices, a cup or half work; edit the text to change one.</div>
+    <div id="parsed" style="display:flex;flex-direction:column;gap:6px"></div>
+    <button class="btn wide" data-sheet="logall" disabled>Log all</button>`);
+  const ta = el.querySelector("#desc"), out = el.querySelector("#parsed"), btn = el.querySelector("[data-sheet=logall]");
+  let items = [];
+  const upd = () => { ui.described = ta.value; items = parseText(ta.value); const found = items.filter(i => i.food);
+    out.innerHTML = items.map(i => i.food ? `<div class="row">${svg(i.sure ? "check" : "info", `width="18" height="18" style="color:${i.sure ? "var(--accent)" : "var(--warn)"}"`)}
+      <span class="grow"><b style="font-weight:600;font-size:14px">${esc(i.food.name)}</b><br><span class="small muted">${esc(i.label)} · ${kcalFmt(i.food.n.kcal * i.grams / 100)} kcal${i.sure ? "" : " · best guess"}</span></span></div>`
+      : `<div class="row">${svg("info", 'width="18" height="18" style="color:var(--warn)"')}<span class="grow small">“${esc(i.text)}” isn't in the food list yet</span></div>`).join("")
+      + (found.length ? `<div class="small muted">${found.length} item${found.length > 1 ? "s" : ""} · ${kcalFmt(found.reduce((a, i) => a + i.food.n.kcal * i.grams / 100, 0))} kcal</div>` : "");
+    btn.disabled = !found.length; btn.textContent = found.length ? `Log ${found.length} item${found.length > 1 ? "s" : ""} to ${label.toLowerCase()}` : "Log all"; };
+  ta.addEventListener("input", upd); upd(); setTimeout(() => ta.focus(), 50);
+  el.addEventListener("click", e => { const b = e.target.closest("[data-sheet]"); if (!b) return;
+    if (b.dataset.sheet === "close") return closeSheet(); if (b.dataset.sheet === "back") return openAdd(meal);
+    if (b.dataset.sheet === "logall") { const k = ui.date; const added = items.filter(i => i.food).map(i => logFood(i.food, i.grams, i.label, meal)); ui.described = "";
+      closeSheet(); const grew = checkGrowth(); render(); if (!grew) toast(`Logged ${added.length} item${added.length > 1 ? "s" : ""}`, () => added.forEach(a => removeEntry(k, a.id))); } });
+}
+function openReview(k) {
+  const own = hasLog(k), ex = EX()[k], s = dayScore(k);
+  const entries = own ? day(k).entries.map(e => ({ meal: e.meal, name: e.name, amount: e.label, kcal: e.n.kcal })) : ex ? ex.entries : [];
+  const t = targets(k), tot = own ? totals(k).tot : ex || {};
+  const st = s != null ? stageFor(s) : 0;
+  sheet(`${sheetHead(dateOf(k).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))}
+    <div class="row"><img src="${treeSrc(k, speciesFor(k), st)}" alt="" width="96" height="96"><div class="grow"><b style="font-size:18px">${s != null ? `${esc(D.stages[st][1])} · ${s}/100` : "Nothing logged"}</b>
+      ${s != null && s >= D.treeDay ? '<br><span class="chip">Full tree day</span>' : ""}${!own && ex ? '<br><span class="small muted">Example day</span>' : ""}</div></div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><div class="stat"><span class="small muted">Calories</span><b class="num">${kcalFmt(tot.kcal || 0)}</b><span class="small muted">of ${kcalFmt(t.kcal)}</span></div>
+      <div class="stat"><span class="small muted">Protein</span><b class="num">${fmt(tot.protein || 0)} g</b><span class="small muted">of ${t.protein} g</span></div></div>
+    ${MEALS.map(([m, l]) => { const es = entries.filter(e => e.meal === m); return es.length ? `<div><div class="row between label"><span>${l}</span><span class="muted num">${kcalFmt(es.reduce((a, e) => a + e.kcal, 0))} kcal</span></div>
+      ${es.map(e => `<div class="row small" style="padding:3px 0"><span class="grow ellip">${esc(e.name)}</span><span class="muted">${esc(e.amount || "")}</span><span class="num">${kcalFmt(e.kcal)}</span></div>`).join("")}</div>` : ""; }).join("") || '<p class="muted small">No food was logged on this day.</p>'}
+    <div class="row"><button class="btn" data-review="open" data-k="${k}">Open this day</button>${entries.length && k !== todayKey() ? `<button class="btn ghost" data-review="again" data-k="${k}">${svg("replay", 'width="16" height="16"')}Log again today</button>` : ""}</div>`)
+  .addEventListener("click", e => { const b = e.target.closest("[data-review],[data-sheet]"); if (!b) return; if (b.dataset.sheet === "close") return closeSheet();
+    if (b.dataset.review === "open") { ui.tab = "today"; ui.date = k; closeSheet(); render(); scrollTo(0, 0); }
+    if (b.dataset.review === "again") { const today = todayKey(); let n = 0;
+      if (own) day(k).entries.forEach(e => { day(today).entries.push({ ...e, id: uid() }); n++; });
+      else ex.entries.forEach(e => { const [f] = matchFood(e.name.toLowerCase()); if (f) { const sv = f.sv.find(s => (e.amount || "").includes(s[0])) || f.sv[0]; logFood(f, sv[1], sv[0], e.meal, today); n++; } });
+      save(today); closeSheet(); checkGrowth(); render(); toast(`Logged ${n} items to today`); } });
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e => {
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn && !e.target.closest(".sheet")) { ui.tab = tabBtn.dataset.tab; ui.confirmReset = false; if (ui.tab === "today") ui.date = todayKey(); render(); scrollTo(0, 0); return; }
+  const b = e.target.closest("[data-act]"); if (!b || e.target.closest(".sheet")) return;
+  const a = b.dataset.act, k = ui.date;
+  if (a === "prev") { ui.date = shiftKey(k, -1); render(); }
+  else if (a === "next") { if (k < todayKey()) { ui.date = shiftKey(k, 1); render(); } }
+  else if (a === "today") { ui.date = todayKey(); render(); }
+  else if (a === "daytype") { day(k).dayType = b.dataset.v; save(k); render(); }
+  else if (a === "add") openAdd(b.dataset.meal);
+  else if (a === "repeat") { const ys = day(shiftKey(k, -1)).entries.filter(x => x.meal === b.dataset.meal); const ids = ys.map(x => { const n = { ...x, id: uid() }; day(k).entries.push(n); return n.id; });
+    save(k); checkGrowth(); render(); toast(`Copied ${ids.length} item${ids.length > 1 ? "s" : ""} from yesterday`, () => ids.forEach(id => removeEntry(k, id))); }
+  else if (a === "edit") { const en = day(k).entries.find(x => x.id === b.dataset.id); const f = FOOD[en.foodId]; if (f) openAmount(f, en.meal, en); }
+  else if (a === "water") { const ml = +b.dataset.ml; day(k).water.push(ml); save(k); const grew = checkGrowth(); render(); if (!grew) toast(`Added ${ml} ml of water`, () => { day(k).water.pop(); save(k); }); }
+  else if (a === "dose") { const d = day(k).doses; d[b.dataset.key] ? delete d[b.dataset.key] : d[b.dataset.key] = Date.now(); save(k); checkGrowth(); render(); }
+  else if (a === "takeall") { const now = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`, d = day(k).doses, added = [];
+    S.stack.filter(s => s.active).forEach(s => s.times.forEach(t => { const key = `${s.id}|${t}`; if (!d[key] && t <= now) { d[key] = Date.now(); added.push(key); } }));
+    save(k); const grew = checkGrowth(); render(); if (!grew) toast(`Marked ${added.length} doses as taken`, () => { added.forEach(x => delete d[x]); save(k); }); }
+  else if (a === "why") { const t = targets(k); sheet(`${sheetHead(`${t.tr.name} · ${t.tr.emphasis.toLowerCase()}`)}<p class="muted" style="margin:0">Your daily burn is about ${kcalFmt(t.tdee)} kcal. Your target is ${kcalFmt(t.kcal)} kcal today: training days get more carbs and rest days fewer, with the same weekly total.</p>
+      <p style="margin:0">Per kg of body weight: carbs ${t.gkg.carbs} g · protein ${t.gkg.protein} g · fat ${t.gkg.fat} g</p>${t.tr.tips.map(x => `<div class="row small" style="align-items:flex-start"><span>•</span><span>${esc(x)}</span></div>`).join("")}
+      <p class="small muted" style="margin:0">The black pin on each macro bar shows where you'd expect to be by now, based on your meal times.</p>`).addEventListener("click", ev => ev.target.closest("[data-sheet=close]") && closeSheet()); }
+  else if (a === "waterwhy") { const t = targets(k); sheet(`${sheetHead("Your water target")}<div class="row between"><span>Base for your body weight</span><b>${waterFmt(t.waterBase)}</b></div>
+      ${t.waterTraining ? `<div class="row between"><span>Training day</span><b>${waterFmt(t.waterTraining)}</b></div>` : ""}${t.creatineMl ? `<div class="row between"><span>Creatine</span><b>${waterFmt(t.creatineMl)}</b></div>` : ""}
+      <p class="small muted" style="margin:0">The base is 35 ml per kg. Training adds more by how hard you train, and creatine pulls water into muscle, so it adds some too.</p>`).addEventListener("click", ev => ev.target.closest("[data-sheet=close]") && closeSheet()); }
+  else if (a === "allmicros") { const t = targets(k), { tot, food, supps } = totals(k); sheet(`${sheetHead("Vitamins & minerals")}<p class="small muted" style="margin:0">Solid bar = from food, lighter = from supplements.</p>${D.micros.map(m => microRow(m, t, tot, food, supps)).join("")}`)
+      .addEventListener("click", ev => ev.target.closest("[data-sheet=close]") && closeSheet()); }
+  else if (a === "cat") { ui.foodCat = b.dataset.v; render(); }
+  else if (a === "food") openAmount(FOOD[b.dataset.id], currentMeal());
+  else if (a === "stack") { const t = D.supps.find(s => s.tid === b.dataset.tid); S.stack.push({ id: uid(), tid: t.tid, name: t.name, dose: t.dose, food: t.food, times: [...t.times], n: t.n, creatine: t.creatine, active: true }); save("settings"); render(); toast(`Added ${t.name}`); }
+  else if (a === "unstack") { const i = S.stack.findIndex(s => s.id === b.dataset.id); const [s] = S.stack.splice(i, 1); save("settings"); render(); toast(`Removed ${s.name}`, () => { S.stack.splice(i, 0, s); save("settings"); }); }
+  else if (a === "pause") { const s = S.stack.find(x => x.id === b.dataset.id); s.active = !s.active; save("settings"); render(); }
+  else if (a === "move") { const s = S.stack.find(x => x.id === b.dataset.id), m = toMin(b.dataset.t) + 180 <= 21 * 60 + 30 ? toMin(b.dataset.t) + 180 : toMin(b.dataset.t) - 180;
+    const nt = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; s.times = s.times.map(x => x === b.dataset.t ? nt : x).sort(); save("settings"); render(); toast(`Moved ${s.name} to ${nt}`); }
+  else if (a === "review") openReview(b.dataset.k);
+  else if (a === "trend") { ui.trend = +b.dataset.v; render(); }
+  else if (a === "seed") { S.seed = b.dataset.v; day(todayKey()).species = b.dataset.v; save("settings", todayKey()); render(); toast(`Today's tree is now a ${D.species[b.dataset.v].name.toLowerCase()}`); }
+  else if (a === "fly") fly();
+  else if (a === "tday") { const v = +b.dataset.v, s = new Set(S.profile.days); s.has(v) ? s.delete(v) : s.add(v); S.profile.days = [...s].sort(); save("settings"); render(); }
+  else if (a === "theme") { S.theme = b.dataset.v; save("settings"); applyTheme(); render(); }
+  else if (a === "effects") { S.effects = !S.effects; save("settings"); render(); }
+  else if (a === "backup") { const blob = new Blob([JSON.stringify({ app: "sapling", v: 1, S, DAYS })], { type: "application/json" });
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `sapling-backup-${todayKey()}.json`; document.body.appendChild(link); link.click();
+    setTimeout(() => { link.remove(); URL.revokeObjectURL(link.href); }, 1000); toast("Backup saved."); }
+  else if (a === "restore") { const inp = $("#restoreFile"); inp.onchange = async () => { try { const d = JSON.parse(await inp.files[0].text());
+      if (d.app !== "sapling" || !d.S || !d.DAYS) throw 0; S = { ...DEFAULT(), ...d.S }; DAYS = d.DAYS; registerSaved(); lsSet(); applyTheme(); render(); toast("Backup restored."); }
+    catch { toast("That file isn't a Sapling backup."); } }; inp.click(); }
+  else if (a === "examples") { S.examples = !S.examples; save("settings"); render(); }
+  else if (a === "askreset") { ui.confirmReset = true; render(); }
+  else if (a === "cancelreset") { ui.confirmReset = false; render(); }
+  else if (a === "reset") { const keys = Object.keys(DAYS); S = DEFAULT(); DAYS = {}; ui.confirmReset = false;
+    if (store.db && store.uid) { const root = store.db.doc(`data/users/${store.uid}/sapling`); (async () => { try { await root.set(S); for (const kk of keys) await root.collection("days").doc(kk).delete(); } catch {} })(); }
+    else lsSet(); applyTheme(); render(); toast("All your data was erased"); }
+});
+document.addEventListener("click", e => { const c = e.target.closest("[data-sheet=close]"); if (c) closeSheet(); }, true);
+document.addEventListener("change", e => { const f = e.target.dataset?.field; if (!f) return;
+  if (f === "preview") S.preview = e.target.value; else S.profile[f] = e.target.value; save("settings"); render(); });
+document.addEventListener("input", e => { if (e.target.id === "foodSearch") { ui.foodQuery = e.target.value; const pos = e.target.selectionStart; render(); const s = $("#foodSearch"); s.focus(); s.setSelectionRange(pos, pos); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+$("#fab").addEventListener("click", () => openAdd(currentMeal()));
+function applyTheme() { const r = document.documentElement; if (S.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme); }
+
+/* ---------------- forest camera: 120 frames, drawn at up to 30 fps ---------------- */
+var angle = 0, flying = false;
+const cam = { a: 0, v: 0, drag: false, last: 0, raf: 0, shown: -1 };
+const FRAMES = {};   // theme -> [Image|undefined]
+function frameSet(theme) {
+  if (FRAMES[theme]) return FRAMES[theme];
+  const set = FRAMES[theme] = new Array(NFRAMES);
+  // Load nearest-first around the current view, a few at a time, so the first look is quick.
+  const order = [...Array(NFRAMES).keys()].sort((a, b) => {
+    const cur = Math.round(cam.a / STEP), d = i => Math.min(Math.abs(i - cur), NFRAMES - Math.abs(i - cur)); return d(a) - d(b); });
+  let next = 0;
+  const pump = () => { if (next >= order.length) return; const i = order[next++]; const img = new Image(); img.decoding = "async";
+    img.onload = () => { set[i] = img; if (Math.round(cam.a / STEP) % NFRAMES === i || cam.shown < 0) drawForest(true); pump(); };
+    img.onerror = pump; img.src = forestSrc(i, theme); };
+  for (let k = 0; k < 6; k++) pump();
+  return set;
+}
+function drawForest(force) {
+  const c = $("#forestView"); if (!c) return;
+  const set = frameSet(forestTheme()), want = ((Math.round(cam.a / STEP) % NFRAMES) + NFRAMES) % NFRAMES;
+  let idx = -1;                                   // the nearest frame that has loaded so far
+  for (let d = 0; d <= NFRAMES / 2 && idx < 0; d++) { if (set[(want + d) % NFRAMES]) idx = (want + d) % NFRAMES; else if (set[(want - d + NFRAMES) % NFRAMES]) idx = (want - d + NFRAMES) % NFRAMES; }
+  if (idx < 0 || (idx === cam.shown && !force)) return;
+  const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  c.getContext("2d").drawImage(set[idx], 0, 0, c.width, c.height);
+  cam.shown = idx; angle = idx * STEP;
+}
+function camLoop(t) {
+  cam.raf = 0;
+  if (!$("#forestView")) return;
+  if (t - cam.last >= 1000 / 30 - 1) {            // 30 frames a second
+    cam.last = t;
+    if (flying) { cam.a += STEP; cam.flown += STEP; if (cam.flown >= 360) flying = false; }
+    else if (!cam.drag && Math.abs(cam.v) > .05) { cam.a += cam.v; cam.v *= .9; }   // a gentle glide after a flick
+    drawForest();
+  }
+  if (flying || cam.drag || Math.abs(cam.v) > .05) cam.raf = requestAnimationFrame(camLoop);
+}
+const kick = () => { if (!cam.raf) cam.raf = requestAnimationFrame(camLoop); };
+function setAngle(a) { cam.a = a; kick(); }
+function fly() { if (flying) return; if (reduce) { setAngle(cam.a + 90); return; } flying = true; cam.flown = 0; cam.v = 0; kick(); }
+function bindForest() {
+  const f = $("#forest"); if (!f) return;
+  cam.shown = -1; drawForest(true);
+  let x0 = null, a0 = 0, lastX = 0, lastT = 0;
+  f.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; flying = false; cam.drag = true; cam.v = 0;
+    x0 = lastX = e.clientX; lastT = performance.now(); a0 = cam.a; f.setPointerCapture(e.pointerId); kick(); });
+  f.addEventListener("pointermove", e => { if (x0 == null) return; const now = performance.now();
+    cam.a = a0 - (e.clientX - x0) * 0.6;
+    if (now > lastT) { cam.v = -(e.clientX - lastX) * 0.6 * (1000 / 30) / (now - lastT); lastX = e.clientX; lastT = now; } });
+  const end = () => { if (x0 == null) return; x0 = null; cam.drag = false; if (performance.now() - lastT > 80) cam.v = 0; kick(); };
+  f.addEventListener("pointerup", end); f.addEventListener("pointercancel", end);
+  f.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); cam.v = 0; setAngle(cam.a + (e.key === "ArrowLeft" ? -15 : 15)); } });
+  f.tabIndex = 0;
+  new ResizeObserver(() => drawForest(true)).observe(f);
+}
+
+/* ---------------- seasonal effects (canvas particles) ---------------- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let fxRaf = null, fxParts = new Map();
+function afterRender() {
+  bindForest();
+  const img = $("#treeImg"); if (img && ui.grewPop) { img.style.transform = "scale(.6)"; requestAnimationFrame(() => img.style.transform = "scale(1)"); ui.grewPop = false; }
+  fxParts = new Map();
+  if (!S.effects || reduce) return;
+  document.querySelectorAll("canvas.fx").forEach(c => fxParts.set(c, []));
+  if (!fxRaf && fxParts.size) fxRaf = requestAnimationFrame(tick);
+}
+const FXCOL = { leaves: ["#d9822b", "#c0392b", "#e8b43a"], petals: ["#ff9ec7", "#9ad0ff", "#ffe066", "#b6f09c"], hearts: ["#ff4d6d", "#ff8fa3"],
+  fireworks: ["#ffd84d", "#ff4d6d", "#4dd2ff", "#7dff7a"], twinkle: ["#ffd84d", "#ffffff", "#ff4d4d", "#7dff7a"], sprouts: ["#ffd84d", "#ff8de0", "#ffffff", "#b48ef0"] };
+function spawn(kind, w, h) {
+  if (kind === "festive") return spawn(Math.random() < .72 ? "snow" : "twinkle", w, h);
+  const r = Math.random, col = (FXCOL[kind] || ["#fff"])[Math.floor(r() * (FXCOL[kind] || ["#fff"]).length)];
+  if (kind === "snow") return { kind: "snow", x: r() * w, y: -6, vx: (r() - .5) * .3, vy: .35 + r() * .45, s: 1.5 + r() * 2.2, col: "#ffffff", life: 1 };
+  if (kind === "leaves" || kind === "petals") return { x: r() * w, y: -8, vx: (r() - .5) * .6, vy: .5 + r() * .5, s: kind === "leaves" ? 4 : 3, rot: r() * 6, vr: (r() - .5) * .08, col, life: 1 };
+  if (kind === "hearts") return { x: r() * w, y: h + 8, vx: (r() - .5) * .3, vy: -(.4 + r() * .4), s: 4, col, life: 1 };
+  if (kind === "bats") return { x: -10, y: h * (.1 + r() * .4), vx: .9 + r() * .6, vy: 0, s: 5, col: "#2b2340", life: 1, t: r() * 6 };
+  if (kind === "sprouts") return { x: 8 + r() * (w - 16), y: h - 6, s: 0, grow: 3 + r() * 2.5, col, life: 1, t: 0 };
+  return { kind, x: r() * w, y: r() * h * (kind === "fireworks" ? .5 : .9), s: 0, max: kind === "fireworks" ? 18 + r() * 14 : 3 + r() * 3, col, life: 1, t: 0 };
+}
+function tick() {
+  fxRaf = null; if (!fxParts.size) return;
+  const kind = effect();
+  for (const [c, parts] of fxParts) {
+    if (!c.isConnected) { fxParts.delete(c); continue; }
+    const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+    if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    if (kind === "sun") { const t = performance.now() / 4000; g.save(); g.translate(26, 26); g.rotate(t);
+      g.fillStyle = "rgba(255,226,120,.95)"; for (let i = 0; i < 10; i++) { g.rotate(Math.PI / 5); g.fillRect(13, -1.5, 7, 3); }
+      g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fillStyle = "#ffcf3f"; g.fill(); g.restore(); continue; }
+    const want = { snow: 22, leaves: 9, petals: 12, hearts: 8, bats: 3, sprouts: 7, fireworks: 4, twinkle: 9, festive: 30 }[kind] || 8;
+    if (parts.length < want && Math.random() < (kind === "festive" ? .14 : .08)) parts.push(spawn(kind, w, h));
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; const kind = p.kind || effect();
+      if (kind === "sprouts") { p.t += .02; p.s = Math.min(p.grow, p.t * p.grow); if (p.t > 4) p.life -= .02; g.globalAlpha = Math.max(0, p.life);
+        g.strokeStyle = "#4f8a3c"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p.x, h); g.lineTo(p.x, h - p.s * 3); g.stroke(); g.beginPath(); g.arc(p.x, h - p.s * 3, p.s, 0, 7); g.fillStyle = p.col; g.fill(); }
+      else if (kind === "fireworks" || kind === "twinkle") { p.t += kind === "fireworks" ? .025 : .02; p.s = p.max * Math.min(1, p.t * 1.6); p.life = 1 - p.t;
+        g.globalAlpha = Math.max(0, Math.min(1, kind === "twinkle" ? Math.sin(p.t * Math.PI) : p.life)); g.strokeStyle = p.col; g.lineWidth = 1.5;
+        for (let j = 0; j < (kind === "fireworks" ? 12 : 4); j++) { const a = j * Math.PI * 2 / (kind === "fireworks" ? 12 : 4); g.beginPath(); g.moveTo(p.x + Math.cos(a) * p.s * .3, p.y + Math.sin(a) * p.s * .3); g.lineTo(p.x + Math.cos(a) * p.s, p.y + Math.sin(a) * p.s); g.stroke(); } }
+      else { p.x += p.vx + (kind === "snow" ? Math.sin((p.y + p.x) / 30) * .15 : 0); p.y += p.vy; if (p.rot != null) p.rot += p.vr;
+        g.globalAlpha = 1; g.fillStyle = p.col;
+        if (kind === "snow") { g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.shadowColor = "rgba(90,130,170,.55)"; g.shadowBlur = 3; g.fill(); g.shadowBlur = 0; }
+        else if (kind === "hearts") { g.beginPath(); const s = p.s; g.moveTo(p.x, p.y + s); g.bezierCurveTo(p.x - s * 2, p.y - s * .6, p.x - s * .4, p.y - s * 2, p.x, p.y - s * .5); g.bezierCurveTo(p.x + s * .4, p.y - s * 2, p.x + s * 2, p.y - s * .6, p.x, p.y + s); g.fill(); }
+        else if (kind === "bats") { p.t += .25; const f = Math.sin(p.t) * 3; g.beginPath(); g.moveTo(p.x - 7, p.y - f); g.lineTo(p.x, p.y + 2); g.lineTo(p.x + 7, p.y - f); g.lineTo(p.x, p.y - 1); g.fill(); }
+        else { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.beginPath(); g.ellipse(0, 0, p.s, p.s * .55, 0, 0, 7); g.fill(); g.restore(); }
+        if (p.y > h + 10 || p.y < -12 || p.x > w + 12) p.life = 0; }
+      if (p.life <= 0) parts.splice(i, 1); }
+    g.globalAlpha = 1;
+  }
+  if (fxParts.size && !document.hidden) fxRaf = requestAnimationFrame(tick);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && fxParts.size && !fxRaf) fxRaf = requestAnimationFrame(tick); });
+
+/* ---------------- confetti ---------------- */
+function celebrate() {
+  ui.grewPop = true; if (reduce) return;
+  const c = $("#confetti"), g = c.getContext("2d"), w = c.width = innerWidth, h = c.height = innerHeight, cols = festive() ? ["#d62828", "#ffd84d", "#2a9d5a", "#ffffff", "#b3261e"] : ["#5fbf86", "#ffd166", "#ff8de0", "#4dd2ff", "#1f7a4d"];
+  const ps = [...Array(70)].map(() => ({ x: w / 2, y: h * .35, vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 3, r: Math.random() * 6, col: cols[Math.floor(Math.random() * 5)] }));
+  let n = 0; const step = () => { g.clearRect(0, 0, w, h); ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .2; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.col; g.fillRect(-4, -2.5, 8, 5); g.restore(); });
+    if (n++ < 90) requestAnimationFrame(step); else g.clearRect(0, 0, w, h); }; step();
+}
+
+boot();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+</script>
+</body>
+</html>
